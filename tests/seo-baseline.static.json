@@ -1,0 +1,710 @@
+{
+  "kind": "seo-static",
+  "base_url": "https://calculadoradehorastrabalhadas.org",
+  "pages_scanned": 35,
+  "summary": {
+    "error": 0,
+    "warning": 79,
+    "info": 34
+  },
+  "scope": "Reviewed core-field projection of actual built HTML audit with known warnings; preserves directory-index route and existing slashless canonical differences. Includes noindex 404 and embed. No live HTTP or indexing claim. Title, description, H1 text and schema fingerprint omitted.",
+  "provenance": {
+    "source_run": 49096320701,
+    "artifact_id": 16668432772,
+    "entry": "seo-static.json",
+    "source_sha256": "f6b78b8514363fdea0a9098a6ea68e6692a2de9350cd351c5db9f05608b50f03",
+    "source_git_blob": "4e991df7816655ad9fcd6ee3a35f291de3565460",
+    "workflow_checkout_commit": "28f194ca8cdcb90a58903950d3136f3d894f9784",
+    "workflow_conclusion": "success"
+  },
+  "pages": [
+    {
+      "route": "/404.html",
+      "canonical": [
+        "https://calculadoradehorastrabalhadas.org/404"
+      ],
+      "robots_meta": [
+        "noindex, follow"
+      ],
+      "html_lang": "pt-BR",
+      "schema_count": 1,
+      "sitemap_listed": false,
+      "in_site_links": 11,
+      "h1_count": 1,
+      "hreflang": [
+        {
+          "code": "pt-BR",
+          "href": "https://calculadoradehorastrabalhadas.org/404"
+        }
+      ]
+    },
+    {
+      "route": "/adicional-noturno/",
+      "canonical": [
+        "https://calculadoradehorastrabalhadas.org/adicional-noturno"
+      ],
+      "robots_meta": [
+        "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+      ],
+      "html_lang": "pt-BR",
+      "schema_count": 2,
+      "sitemap_listed": false,
+      "in_site_links": 19,
+      "h1_count": 1,
+      "hreflang": [
+        {
+          "code": "pt-BR",
+          "href": "https://calculadoradehorastrabalhadas.org/adicional-noturno"
+        }
+      ]
+    },
+    {
+      "route": "/atrasos-e-faltas/",
+      "canonical": [
+        "https://calculadoradehorastrabalhadas.org/atrasos-e-faltas"
+      ],
+      "robots_meta": [
+        "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+      ],
+      "html_lang": "pt-BR",
+      "schema_count": 2,
+      "sitemap_listed": false,
+      "in_site_links": 19,
+      "h1_count": 1,
+      "hreflang": [
+        {
+          "code": "pt-BR",
+          "href": "https://calculadoradehorastrabalhadas.org/atrasos-e-faltas"
+        }
+      ]
+    },
+    {
+      "route": "/banco-de-horas/",
+      "canonical": [
+        "https://calculadoradehorastrabalhadas.org/banco-de-horas"
+      ],
+      "robots_meta": [
+        "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+      ],
+      "html_lang": "pt-BR",
+      "schema_count": 1,
+      "sitemap_listed": false,
+      "in_site_links": 13,
+      "h1_count": 1,
+      "hreflang": [
+        {
+          "code": "pt-BR",
+          "href": "https://calculadoradehorastrabalhadas.org/banco-de-horas"
+        }
+      ]
+    },
+    {
+      "route": "/calculadora-clt-pj/",
+      "canonical": [
+        "https://calculadoradehorastrabalhadas.org/calculadora-clt-pj"
+      ],
+      "robots_meta": [
+        "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+      ],
+      "html_lang": "pt-BR",
+      "schema_count": 2,
+      "sitemap_listed": false,
+      "in_site_links": 19,
+      "h1_count": 1,
+      "hreflang": [
+        {
+          "code": "pt-BR",
+          "href": "https://calculadoradehorastrabalhadas.org/calculadora-clt-pj"
+        }
+      ]
+    },
+    {
+      "route": "/calculadora-de-dias-uteis/",
+      "canonical": [
+        "https://calculadoradehorastrabalhadas.org/calculadora-de-dias-uteis"
+      ],
+      "robots_meta": [
+        "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+      ],
+      "html_lang": "pt-BR",
+      "schema_count": 1,
+      "sitemap_listed": false,
+      "in_site_links": 13,
+      "h1_count": 1,
+      "hreflang": [
+        {
+          "code": "pt-BR",
+          "href": "https://calculadoradehorastrabalhadas.org/calculadora-de-dias-uteis"
+        }
+      ]
+    },
+    {
+      "route": "/calculadora-de-ferias/",
+      "canonical": [
+        "https://calculadoradehorastrabalhadas.org/calculadora-de-ferias"
+      ],
+      "robots_meta": [
+        "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+      ],
+      "html_lang": "pt-BR",
+      "schema_count": 1,
+      "sitemap_listed": false,
+      "in_site_links": 14,
+      "h1_count": 1,
+      "hreflang": [
+        {
+          "code": "pt-BR",
+          "href": "https://calculadoradehorastrabalhadas.org/calculadora-de-ferias"
+        }
+      ]
+    },
+    {
+      "route": "/calculadora-de-rescisao/",
+      "canonical": [
+        "https://calculadoradehorastrabalhadas.org/calculadora-de-rescisao"
+      ],
+      "robots_meta": [
+        "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+      ],
+      "html_lang": "pt-BR",
+      "schema_count": 1,
+      "sitemap_listed": false,
+      "in_site_links": 14,
+      "h1_count": 1,
+      "hreflang": [
+        {
+          "code": "pt-BR",
+          "href": "https://calculadoradehorastrabalhadas.org/calculadora-de-rescisao"
+        }
+      ]
+    },
+    {
+      "route": "/calculadora-mensal/",
+      "canonical": [
+        "https://calculadoradehorastrabalhadas.org/calculadora-mensal"
+      ],
+      "robots_meta": [
+        "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+      ],
+      "html_lang": "pt-BR",
+      "schema_count": 2,
+      "sitemap_listed": false,
+      "in_site_links": 16,
+      "h1_count": 1,
+      "hreflang": [
+        {
+          "code": "pt-BR",
+          "href": "https://calculadoradehorastrabalhadas.org/calculadora-mensal"
+        }
+      ]
+    },
+    {
+      "route": "/calculadora-semanal/",
+      "canonical": [
+        "https://calculadoradehorastrabalhadas.org/calculadora-semanal"
+      ],
+      "robots_meta": [
+        "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+      ],
+      "html_lang": "pt-BR",
+      "schema_count": 2,
+      "sitemap_listed": false,
+      "in_site_links": 16,
+      "h1_count": 1,
+      "hreflang": [
+        {
+          "code": "pt-BR",
+          "href": "https://calculadoradehorastrabalhadas.org/calculadora-semanal"
+        }
+      ]
+    },
+    {
+      "route": "/contador-de-horas/",
+      "canonical": [
+        "https://calculadoradehorastrabalhadas.org/contador-de-horas"
+      ],
+      "robots_meta": [
+        "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+      ],
+      "html_lang": "pt-BR",
+      "schema_count": 1,
+      "sitemap_listed": false,
+      "in_site_links": 13,
+      "h1_count": 1,
+      "hreflang": [
+        {
+          "code": "pt-BR",
+          "href": "https://calculadoradehorastrabalhadas.org/contador-de-horas"
+        }
+      ]
+    },
+    {
+      "route": "/contato/",
+      "canonical": [
+        "https://calculadoradehorastrabalhadas.org/contato"
+      ],
+      "robots_meta": [
+        "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+      ],
+      "html_lang": "pt-BR",
+      "schema_count": 1,
+      "sitemap_listed": false,
+      "in_site_links": 10,
+      "h1_count": 1,
+      "hreflang": [
+        {
+          "code": "pt-BR",
+          "href": "https://calculadoradehorastrabalhadas.org/contato"
+        }
+      ]
+    },
+    {
+      "route": "/decimo-terceiro/",
+      "canonical": [
+        "https://calculadoradehorastrabalhadas.org/decimo-terceiro"
+      ],
+      "robots_meta": [
+        "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+      ],
+      "html_lang": "pt-BR",
+      "schema_count": 2,
+      "sitemap_listed": false,
+      "in_site_links": 19,
+      "h1_count": 1,
+      "hreflang": [
+        {
+          "code": "pt-BR",
+          "href": "https://calculadoradehorastrabalhadas.org/decimo-terceiro"
+        }
+      ]
+    },
+    {
+      "route": "/embed/horas/",
+      "canonical": [
+        "https://calculadoradehorastrabalhadas.org/"
+      ],
+      "robots_meta": [
+        "noindex, follow"
+      ],
+      "html_lang": "pt-BR",
+      "schema_count": 0,
+      "sitemap_listed": false,
+      "in_site_links": 1,
+      "h1_count": 1,
+      "hreflang": []
+    },
+    {
+      "route": "/escala-12x36/",
+      "canonical": [
+        "https://calculadoradehorastrabalhadas.org/escala-12x36"
+      ],
+      "robots_meta": [
+        "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+      ],
+      "html_lang": "pt-BR",
+      "schema_count": 2,
+      "sitemap_listed": false,
+      "in_site_links": 19,
+      "h1_count": 1,
+      "hreflang": [
+        {
+          "code": "pt-BR",
+          "href": "https://calculadoradehorastrabalhadas.org/escala-12x36"
+        }
+      ]
+    },
+    {
+      "route": "/guia-clt/como-calcular-44-horas-trabalhadas-de-segunda-a-sexta/",
+      "canonical": [
+        "https://calculadoradehorastrabalhadas.org/guia-clt/como-calcular-44-horas-trabalhadas-de-segunda-a-sexta"
+      ],
+      "robots_meta": [
+        "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+      ],
+      "html_lang": "pt-BR",
+      "schema_count": 1,
+      "sitemap_listed": false,
+      "in_site_links": 23,
+      "h1_count": 1,
+      "hreflang": [
+        {
+          "code": "pt-BR",
+          "href": "https://calculadoradehorastrabalhadas.org/guia-clt/como-calcular-44-horas-trabalhadas-de-segunda-a-sexta"
+        }
+      ]
+    },
+    {
+      "route": "/guia-clt/como-calcular-hora-de-trabalho/",
+      "canonical": [
+        "https://calculadoradehorastrabalhadas.org/guia-clt/como-calcular-hora-de-trabalho"
+      ],
+      "robots_meta": [
+        "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+      ],
+      "html_lang": "pt-BR",
+      "schema_count": 1,
+      "sitemap_listed": false,
+      "in_site_links": 26,
+      "h1_count": 1,
+      "hreflang": [
+        {
+          "code": "pt-BR",
+          "href": "https://calculadoradehorastrabalhadas.org/guia-clt/como-calcular-hora-de-trabalho"
+        }
+      ]
+    },
+    {
+      "route": "/guia-clt/como-calcular-hora-extra-e-adicional-noturno/",
+      "canonical": [
+        "https://calculadoradehorastrabalhadas.org/guia-clt/como-calcular-hora-extra-e-adicional-noturno"
+      ],
+      "robots_meta": [
+        "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+      ],
+      "html_lang": "pt-BR",
+      "schema_count": 1,
+      "sitemap_listed": false,
+      "in_site_links": 26,
+      "h1_count": 1,
+      "hreflang": [
+        {
+          "code": "pt-BR",
+          "href": "https://calculadoradehorastrabalhadas.org/guia-clt/como-calcular-hora-extra-e-adicional-noturno"
+        }
+      ]
+    },
+    {
+      "route": "/guia-clt/como-calcular-o-valor-da-hora-de-trabalho/",
+      "canonical": [
+        "https://calculadoradehorastrabalhadas.org/guia-clt/como-calcular-o-valor-da-hora-de-trabalho"
+      ],
+      "robots_meta": [
+        "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+      ],
+      "html_lang": "pt-BR",
+      "schema_count": 1,
+      "sitemap_listed": false,
+      "in_site_links": 23,
+      "h1_count": 1,
+      "hreflang": [
+        {
+          "code": "pt-BR",
+          "href": "https://calculadoradehorastrabalhadas.org/guia-clt/como-calcular-o-valor-da-hora-de-trabalho"
+        }
+      ]
+    },
+    {
+      "route": "/guia-clt/",
+      "canonical": [
+        "https://calculadoradehorastrabalhadas.org/guia-clt"
+      ],
+      "robots_meta": [
+        "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+      ],
+      "html_lang": "pt-BR",
+      "schema_count": 1,
+      "sitemap_listed": false,
+      "in_site_links": 14,
+      "h1_count": 1,
+      "hreflang": [
+        {
+          "code": "pt-BR",
+          "href": "https://calculadoradehorastrabalhadas.org/guia-clt"
+        }
+      ]
+    },
+    {
+      "route": "/horas-decimais/",
+      "canonical": [
+        "https://calculadoradehorastrabalhadas.org/horas-decimais"
+      ],
+      "robots_meta": [
+        "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+      ],
+      "html_lang": "pt-BR",
+      "schema_count": 1,
+      "sitemap_listed": false,
+      "in_site_links": 13,
+      "h1_count": 1,
+      "hreflang": [
+        {
+          "code": "pt-BR",
+          "href": "https://calculadoradehorastrabalhadas.org/horas-decimais"
+        }
+      ]
+    },
+    {
+      "route": "/horas-e-minutos/",
+      "canonical": [
+        "https://calculadoradehorastrabalhadas.org/horas-e-minutos"
+      ],
+      "robots_meta": [
+        "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+      ],
+      "html_lang": "pt-BR",
+      "schema_count": 1,
+      "sitemap_listed": false,
+      "in_site_links": 13,
+      "h1_count": 1,
+      "hreflang": [
+        {
+          "code": "pt-BR",
+          "href": "https://calculadoradehorastrabalhadas.org/horas-e-minutos"
+        }
+      ]
+    },
+    {
+      "route": "/horas-extras/",
+      "canonical": [
+        "https://calculadoradehorastrabalhadas.org/horas-extras"
+      ],
+      "robots_meta": [
+        "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+      ],
+      "html_lang": "pt-BR",
+      "schema_count": 1,
+      "sitemap_listed": false,
+      "in_site_links": 13,
+      "h1_count": 1,
+      "hreflang": [
+        {
+          "code": "pt-BR",
+          "href": "https://calculadoradehorastrabalhadas.org/horas-extras"
+        }
+      ]
+    },
+    {
+      "route": "/",
+      "canonical": [
+        "https://calculadoradehorastrabalhadas.org/"
+      ],
+      "robots_meta": [
+        "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+      ],
+      "html_lang": "pt-BR",
+      "schema_count": 1,
+      "sitemap_listed": true,
+      "in_site_links": 15,
+      "h1_count": 1,
+      "hreflang": [
+        {
+          "code": "pt-BR",
+          "href": "https://calculadoradehorastrabalhadas.org/"
+        }
+      ]
+    },
+    {
+      "route": "/insalubridade-e-periculosidade/",
+      "canonical": [
+        "https://calculadoradehorastrabalhadas.org/insalubridade-e-periculosidade"
+      ],
+      "robots_meta": [
+        "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+      ],
+      "html_lang": "pt-BR",
+      "schema_count": 2,
+      "sitemap_listed": false,
+      "in_site_links": 18,
+      "h1_count": 1,
+      "hreflang": [
+        {
+          "code": "pt-BR",
+          "href": "https://calculadoradehorastrabalhadas.org/insalubridade-e-periculosidade"
+        }
+      ]
+    },
+    {
+      "route": "/planilha-excel-ponto/",
+      "canonical": [
+        "https://calculadoradehorastrabalhadas.org/planilha-excel-ponto"
+      ],
+      "robots_meta": [
+        "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+      ],
+      "html_lang": "pt-BR",
+      "schema_count": 2,
+      "sitemap_listed": false,
+      "in_site_links": 15,
+      "h1_count": 1,
+      "hreflang": [
+        {
+          "code": "pt-BR",
+          "href": "https://calculadoradehorastrabalhadas.org/planilha-excel-ponto"
+        }
+      ]
+    },
+    {
+      "route": "/privacidade/",
+      "canonical": [
+        "https://calculadoradehorastrabalhadas.org/privacidade"
+      ],
+      "robots_meta": [
+        "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+      ],
+      "html_lang": "pt-BR",
+      "schema_count": 1,
+      "sitemap_listed": false,
+      "in_site_links": 18,
+      "h1_count": 1,
+      "hreflang": [
+        {
+          "code": "pt-BR",
+          "href": "https://calculadoradehorastrabalhadas.org/privacidade"
+        }
+      ]
+    },
+    {
+      "route": "/seguro-desemprego/",
+      "canonical": [
+        "https://calculadoradehorastrabalhadas.org/seguro-desemprego"
+      ],
+      "robots_meta": [
+        "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+      ],
+      "html_lang": "pt-BR",
+      "schema_count": 2,
+      "sitemap_listed": false,
+      "in_site_links": 18,
+      "h1_count": 1,
+      "hreflang": [
+        {
+          "code": "pt-BR",
+          "href": "https://calculadoradehorastrabalhadas.org/seguro-desemprego"
+        }
+      ]
+    },
+    {
+      "route": "/simulador-de-holerite/",
+      "canonical": [
+        "https://calculadoradehorastrabalhadas.org/simulador-de-holerite"
+      ],
+      "robots_meta": [
+        "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+      ],
+      "html_lang": "pt-BR",
+      "schema_count": 2,
+      "sitemap_listed": false,
+      "in_site_links": 19,
+      "h1_count": 1,
+      "hreflang": [
+        {
+          "code": "pt-BR",
+          "href": "https://calculadoradehorastrabalhadas.org/simulador-de-holerite"
+        }
+      ]
+    },
+    {
+      "route": "/sobre/",
+      "canonical": [
+        "https://calculadoradehorastrabalhadas.org/sobre"
+      ],
+      "robots_meta": [
+        "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+      ],
+      "html_lang": "pt-BR",
+      "schema_count": 1,
+      "sitemap_listed": false,
+      "in_site_links": 11,
+      "h1_count": 1,
+      "hreflang": [
+        {
+          "code": "pt-BR",
+          "href": "https://calculadoradehorastrabalhadas.org/sobre"
+        }
+      ]
+    },
+    {
+      "route": "/somador-de-horas/",
+      "canonical": [
+        "https://calculadoradehorastrabalhadas.org/somador-de-horas"
+      ],
+      "robots_meta": [
+        "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+      ],
+      "html_lang": "pt-BR",
+      "schema_count": 1,
+      "sitemap_listed": false,
+      "in_site_links": 13,
+      "h1_count": 1,
+      "hreflang": [
+        {
+          "code": "pt-BR",
+          "href": "https://calculadoradehorastrabalhadas.org/somador-de-horas"
+        }
+      ]
+    },
+    {
+      "route": "/tempo-de-servico/",
+      "canonical": [
+        "https://calculadoradehorastrabalhadas.org/tempo-de-servico"
+      ],
+      "robots_meta": [
+        "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+      ],
+      "html_lang": "pt-BR",
+      "schema_count": 1,
+      "sitemap_listed": false,
+      "in_site_links": 13,
+      "h1_count": 1,
+      "hreflang": [
+        {
+          "code": "pt-BR",
+          "href": "https://calculadoradehorastrabalhadas.org/tempo-de-servico"
+        }
+      ]
+    },
+    {
+      "route": "/termos/",
+      "canonical": [
+        "https://calculadoradehorastrabalhadas.org/termos"
+      ],
+      "robots_meta": [
+        "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+      ],
+      "html_lang": "pt-BR",
+      "schema_count": 1,
+      "sitemap_listed": false,
+      "in_site_links": 18,
+      "h1_count": 1,
+      "hreflang": [
+        {
+          "code": "pt-BR",
+          "href": "https://calculadoradehorastrabalhadas.org/termos"
+        }
+      ]
+    },
+    {
+      "route": "/valor-da-hora/",
+      "canonical": [
+        "https://calculadoradehorastrabalhadas.org/valor-da-hora"
+      ],
+      "robots_meta": [
+        "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+      ],
+      "html_lang": "pt-BR",
+      "schema_count": 1,
+      "sitemap_listed": false,
+      "in_site_links": 13,
+      "h1_count": 1,
+      "hreflang": [
+        {
+          "code": "pt-BR",
+          "href": "https://calculadoradehorastrabalhadas.org/valor-da-hora"
+        }
+      ]
+    },
+    {
+      "route": "/widgets/",
+      "canonical": [
+        "https://calculadoradehorastrabalhadas.org/widgets"
+      ],
+      "robots_meta": [],
+      "html_lang": "pt-BR",
+      "schema_count": 1,
+      "sitemap_listed": false,
+      "in_site_links": 3,
+      "h1_count": 1,
+      "hreflang": []
+    }
+  ]
+}
