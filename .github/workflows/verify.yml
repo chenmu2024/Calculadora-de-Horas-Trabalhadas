@@ -26,6 +26,23 @@ jobs:
           else
             echo 'SEO drift NOT_RUN: no reviewed baseline'
           fi
+      - name: Review initial HTML navigation (temporary)
+        if: success()
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          data = json.loads(Path("qa-seo/seo-static.json").read_text())
+          orphan = [f["page"] for f in data["findings"] if f["code"] == "ORPHAN_PAGE"]
+          assert len(data["pages"]) == 35 and data["summary"]["error"] == 0
+          assert orphan == ["/404.html"], orphan
+          assert not any(f["code"] == "BROKEN_INTERNAL_LINK" for f in data["findings"])
+          print("Static navigation verified; only 404 intentionally orphaned")
+          raw = json.dumps(data, ensure_ascii=True, separators=(",", ":"))
+          for i in range(0, len(raw), 1200):
+              print("SEO_EVIDENCE_CHUNK:%06d:%s" % (i//1200, raw[i:i+1200]))
+          print("SEO_EVIDENCE_END:%d" % ((len(raw)+1199)//1200))
+          PY
       - name: Retain shared static evidence
         if: always()
         continue-on-error: true
