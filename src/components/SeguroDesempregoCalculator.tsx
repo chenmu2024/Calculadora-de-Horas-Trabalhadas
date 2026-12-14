@@ -2,6 +2,7 @@ import { copyText as writeClipboard } from '../utils/browser';
 import { saveToHistory } from '../utils/history';
 import { MINIMUM_WAGE_2026, calculateSeguroDesemprego } from '../utils/taxCalculations';
 import { useState, useMemo } from 'react';
+import { insuranceMonths } from '../lib/calculations/seguro';
 import { 
   ShieldAlert, 
   DollarSign, 
@@ -23,6 +24,7 @@ interface SeguroDesempregoCalculatorProps {
 export default function SeguroDesempregoCalculator({ onSelectTab }: SeguroDesempregoCalculatorProps) {
   const [solicitacao, setSolicitacao] = useState<'1' | '2' | '3'>('1');
   const [mesesTrabalhados, setMesesTrabalhados] = useState<number>(18);
+  const [mesesRecentes, setMesesRecentes] = useState<number>(18);
   const [salario1, setSalario1] = useState<number>(2800);
   const [salario2, setSalario2] = useState<number>(2800);
   const [salario3, setSalario3] = useState<number>(2800);
@@ -32,6 +34,7 @@ export default function SeguroDesempregoCalculator({ onSelectTab }: SeguroDesemp
   const applyScenario = (sol: '1' | '2' | '3', meses: number, salario: number) => {
     setSolicitacao(sol);
     setMesesTrabalhados(meses);
+    setMesesRecentes(Math.min(meses, sol === '1' ? 18 : sol === '2' ? 12 : 6));
     setSalario1(salario);
     setSalario2(salario);
     setSalario3(salario);
@@ -41,44 +44,12 @@ export default function SeguroDesempregoCalculator({ onSelectTab }: SeguroDesemp
     const mediaSalarial = (salario1 + salario2 + salario3) / 3;
     const valorParcela = calculateSeguroDesemprego(mediaSalarial);
 
-    // Determinação do número de parcelas
-    let numParcelas = 0;
-    let elegivel = mediaSalarial > 0;
-    let motivoInelegivel = '';
-
-    if (solicitacao === '1') {
-      if (mesesTrabalhados < 12) {
-        elegivel = false;
-        motivoInelegivel = 'Para a 1ª solicitação, é exigido no mínimo 12 meses de vínculo nos últimos 18 meses.';
-      } else if (mesesTrabalhados <= 23) {
-        numParcelas = 4;
-      } else {
-        numParcelas = 5;
-      }
-    } else if (solicitacao === '2') {
-      if (mesesTrabalhados < 9) {
-        elegivel = false;
-        motivoInelegivel = 'Para a 2ª solicitação, é exigido no mínimo 9 meses de vínculo nos últimos 12 meses.';
-      } else if (mesesTrabalhados <= 11) {
-        numParcelas = 3;
-      } else if (mesesTrabalhados <= 23) {
-        numParcelas = 4;
-      } else {
-        numParcelas = 5;
-      }
-    } else {
-      // 3ª solicitação ou mais
-      if (mesesTrabalhados < 6) {
-        elegivel = false;
-        motivoInelegivel = 'A partir da 3ª solicitação, é exigido no mínimo 6 meses de trabalho ininterrupto.';
-      } else if (mesesTrabalhados <= 11) {
-        numParcelas = 3;
-      } else if (mesesTrabalhados <= 23) {
-        numParcelas = 4;
-      } else {
-        numParcelas = 5;
-      }
-    }
+    const window = solicitacao === '1' ? 18 : solicitacao === '2' ? 12 : 6;
+    const assessment = insuranceMonths(solicitacao, Math.min(mesesRecentes, window), mesesTrabalhados);
+    const validSalary = [salario1, salario2, salario3].every(value => Number.isFinite(value) && value > 0);
+    const elegivel = assessment.eligible && validSalary;
+    const numParcelas = elegivel ? assessment.installments : 0;
+    const motivoInelegivel = !validSalary ? 'Informe três salários completos e positivos para esta simulação.' : assessment.reason;
 
     const totalBeneficio = elegivel ? valorParcela * numParcelas : 0;
 
@@ -90,9 +61,10 @@ export default function SeguroDesempregoCalculator({ onSelectTab }: SeguroDesemp
       elegivel,
       motivoInelegivel
     };
-  }, [solicitacao, mesesTrabalhados, salario1, salario2, salario3]);
+  }, [solicitacao, mesesTrabalhados, mesesRecentes, salario1, salario2, salario3]);
 
   const handleSaveToHistory = () => {
+    if (!results.elegivel) return;
     try {
       const historyItem = {
         id: `seguro-${Date.now()}`,
@@ -104,6 +76,7 @@ export default function SeguroDesempregoCalculator({ onSelectTab }: SeguroDesemp
         data: {
           solicitacao,
           mesesTrabalhados,
+          mesesRecentes,
           mediaSalarial: results.mediaSalarial,
           valorParcela: results.valorParcela,
           numParcelas: results.numParcelas,
@@ -120,6 +93,7 @@ export default function SeguroDesempregoCalculator({ onSelectTab }: SeguroDesemp
   };
 
   const handleCopySummary = async () => {
+    if (!results.elegivel) return;
     const text = `📋 Resumo do Seguro-Desemprego 2026\n• Média dos 3 Últimos Salários: R$ ${results.mediaSalarial.toFixed(2)}\n• Solicitação: ${solicitacao}ª vez (${mesesTrabalhados} meses trabalhados)\n• Quantidade de Parcelas: ${results.numParcelas} parcelas\n• Valor de Cada Parcela: R$ ${results.valorParcela.toFixed(2)}\n• Total Previsto do Benefício: R$ ${results.totalBeneficio.toFixed(2)}\nCalculado em: calculadoradehorastrabalhadas.org/seguro-desemprego`;
     if (!await writeClipboard(text)) return;
     setCopied(true);
@@ -173,7 +147,7 @@ export default function SeguroDesempregoCalculator({ onSelectTab }: SeguroDesemp
               <div className="grid grid-cols-3 gap-2">
                 <button
                   type="button"
-                  onClick={() => setSolicitacao('1')}
+                  onClick={() => { setSolicitacao('1'); setMesesRecentes(0); }}
                   className={`py-2.5 px-3 rounded-xl border text-xs font-bold transition-all ${
                     solicitacao === '1'
                       ? 'bg-blue-50 dark:bg-blue-950/50 border-blue-500 text-blue-700 dark:text-blue-300 shadow-sm'
@@ -184,7 +158,7 @@ export default function SeguroDesempregoCalculator({ onSelectTab }: SeguroDesemp
                 </button>
                 <button
                   type="button"
-                  onClick={() => setSolicitacao('2')}
+                  onClick={() => { setSolicitacao('2'); setMesesRecentes(0); }}
                   className={`py-2.5 px-3 rounded-xl border text-xs font-bold transition-all ${
                     solicitacao === '2'
                       ? 'bg-blue-50 dark:bg-blue-950/50 border-blue-500 text-blue-700 dark:text-blue-300 shadow-sm'
@@ -195,7 +169,7 @@ export default function SeguroDesempregoCalculator({ onSelectTab }: SeguroDesemp
                 </button>
                 <button
                   type="button"
-                  onClick={() => setSolicitacao('3')}
+                  onClick={() => { setSolicitacao('3'); setMesesRecentes(0); }}
                   className={`py-2.5 px-3 rounded-xl border text-xs font-bold transition-all ${
                     solicitacao === '3'
                       ? 'bg-blue-50 dark:bg-blue-950/50 border-blue-500 text-blue-700 dark:text-blue-300 shadow-sm'
@@ -226,6 +200,13 @@ export default function SeguroDesempregoCalculator({ onSelectTab }: SeguroDesemp
               />
             </div>
 
+            <div className="space-y-2">
+              <label htmlFor="seguro-recent-months" className="block text-xs font-bold text-neutral-700 dark:text-neutral-300">
+                {solicitacao === '1' ? 'Meses com salário nos últimos 18 meses' : solicitacao === '2' ? 'Meses com salário nos últimos 12 meses' : 'Meses consecutivos com salário imediatamente antes da dispensa (até 6)'}
+              </label>
+              <input id="seguro-recent-months" type="number" min="0" max={solicitacao === '1' ? 18 : solicitacao === '2' ? 12 : 6} step="1" value={mesesRecentes} onChange={e => setMesesRecentes(Math.max(0, Math.min(solicitacao === '1' ? 18 : solicitacao === '2' ? 12 : 6, Math.floor(Number(e.target.value) || 0))))} className="w-full border border-neutral-300 dark:border-neutral-700 rounded-xl p-2 bg-white dark:bg-neutral-900"/>
+              <p className="text-xs text-neutral-500">Use a janela recente para os requisitos e os meses computáveis dos últimos 36 meses para as parcelas, sem reutilizar vínculos de períodos aquisitivos anteriores.</p>
+            </div>
             <div className="pt-2 border-t border-neutral-100 dark:border-neutral-800 space-y-3">
               <span className="text-xs font-bold text-neutral-800 dark:text-neutral-200 block">
                 Últimos 3 Salários Brutos Recebidos (R$)
@@ -304,7 +285,7 @@ export default function SeguroDesempregoCalculator({ onSelectTab }: SeguroDesemp
                     R$ {results.valorParcela.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                   </div>
                   <p className="text-xs text-neutral-500 dark:text-neutral-400">
-                    Você tem direito a <strong>{results.numParcelas} parcelas</strong> consecutivas.
+                    Estimativa de <strong>{results.numParcelas} parcelas</strong> consecutivas, sujeita à confirmação oficial.
                   </p>
                 </div>
 

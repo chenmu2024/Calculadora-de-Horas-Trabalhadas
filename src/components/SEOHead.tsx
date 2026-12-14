@@ -14,15 +14,15 @@ export const PAGE_META: Record<string, { title: string; description: string; can
   decimal: { title: "Horas Decimais: Converter Horas em Decimal", description: "Converta horas decimais nos dois sentidos: HH:MM para decimal e decimal para horas.", canonical: 'https://calculadoradehorastrabalhadas.org/horas-decimais' },
   business: { title: "Calculadora de Dias Úteis", description: "Use o contador de dias uteis entre duas datas, com opções de finais de semana e feriados.", canonical: 'https://calculadoradehorastrabalhadas.org/calculadora-de-dias-uteis' },
   service: { title: "Calculadora de Tempo de Serviço", description: "Calcule o intervalo entre datas em anos, meses e dias, com o total de dias corridos.", canonical: 'https://calculadoradehorastrabalhadas.org/tempo-de-servico' },
-  minutes: { title: "Calculadora de Horas e Minutos", description: "Some e subtraia durações com segundos opcionais. Veja total de minutos e horas decimais.", canonical: 'https://calculadoradehorastrabalhadas.org/horas-e-minutos' },
+  minutes: { title: "Calculadora de Horas e Minutos – Somador de Minutos", description: "Some e subtraia durações com segundos opcionais. Veja o total em minutos, HH:MM e horas decimais.", canonical: 'https://calculadoradehorastrabalhadas.org/horas-e-minutos' },
   daily: {
     title: 'Calculadora de Horas | Calculadora de Horas Trabalhadas',
     description: 'Calculadora de horas para calcular horas trabalhadas com entrada, intervalo e saída. Veja horas em decimal, saldo da jornada e hora extra.',
     canonical: 'https://calculadoradehorastrabalhadas.org/'
   },
   timesheet: {
-    title: 'Cartão de Ponto Semanal e Apuração de Horas CLT',
-    description: 'Calcule o cartão de ponto da semana completa. Apuração automática de horas normais, banco de horas e saldo de horas extras para escala de 44h.',
+    title: 'Calculadora de Horas Trabalhadas Semanal',
+    description: 'Calcule as horas trabalhadas na semana com entrada, saída e intervalos. Compare o total com sua jornada contratual e exporte o relatório de ponto.',
     canonical: 'https://calculadoradehorastrabalhadas.org/calculadora-semanal'
   },
   monthly: {
@@ -71,8 +71,8 @@ export const PAGE_META: Record<string, { title: string; description: string; can
     canonical: 'https://calculadoradehorastrabalhadas.org/banco-de-horas'
   },
   sum: {
-    title: 'Somador de Horas Online Grátis - Somar Minutos',
-    description: 'Ferramenta rápida para somar e subtrair horas e minutos. Ideal para conferir cartões de ponto, atestados e relatórios de ponto.',
+    title: 'Somador de Horas Online – Some Várias Durações',
+    description: 'Some várias durações em uma lista para conferir jornadas, atividades e relatórios de ponto. Calcule o total acumulado de horas.',
     canonical: 'https://calculadoradehorastrabalhadas.org/somador-de-horas'
   },
   holerite: {
