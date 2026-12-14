@@ -20,12 +20,25 @@ jobs:
       - name: Shared static SEO evidence (advisory)
         continue-on-error: true
         run: |
-          python3 tools/seo_audit.py --site-dir dist --base-url https://calculadoradehorastrabalhadas.org --output qa-seo/seo-static.json --fail-on never
+          python3 tools/seo_audit.py --site-dir dist --route-layout directory-clean --base-url https://calculadoradehorastrabalhadas.org --output qa-seo/seo-static.json --fail-on never
           if [ -f tests/seo-baseline.static.json ]; then
             python3 tools/seo_drift.py --baseline tests/seo-baseline.static.json --current qa-seo/seo-static.json --output qa-seo/seo-drift.json || echo '::warning::SEO drift comparison unavailable'
           else
             echo 'SEO drift NOT_RUN: no reviewed baseline'
           fi
+      - name: Export actual route-layout review evidence (temporary)
+        if: success()
+        continue-on-error: true
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          data = json.loads(Path("qa-seo/seo-static.json").read_text(encoding="utf-8"))
+          raw = json.dumps(data, ensure_ascii=True, separators=(",", ":"))
+          for i in range(0, len(raw), 1200):
+              print("SEO_EVIDENCE_CHUNK:%06d:%s" % (i//1200, raw[i:i+1200]))
+          print("SEO_EVIDENCE_END:%d" % ((len(raw)+1199)//1200))
+          PY
       - name: Retain shared static evidence
         if: always()
         continue-on-error: true

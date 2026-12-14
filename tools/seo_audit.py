@@ -101,12 +101,17 @@ class PageParser(HTMLParser):
             self.script_data = None
 
 
-def built_route(path, root):
+def built_route(path, root, route_layout="literal"):
     relative = path.relative_to(root).as_posix()
     if relative == "index.html":
         return "/"
     if relative.endswith("/index.html"):
-        return "/" + relative[:-10]  # includes trailing slash
+        route = "/" + relative[:-10]  # includes trailing slash
+        return route.rstrip("/") if route_layout == "directory-clean" else route
+    # Explicit host/export contract, never infer routes from a possibly wrong canonical.
+    # Error templates retain their physical names for separate review.
+    if route_layout == "flat-html" and relative.endswith(".html") and relative not in {"404.html", "_not-found.html", "500.html"}:
+        return "/" + relative[:-5]
     return "/" + relative
 
 
@@ -131,7 +136,9 @@ def local_url(target, current_route, base_url):
     return normalized_path(unquote(parsed.path))
 
 
-def audit(root, base_url, policy=None):
+def audit(root, base_url, policy=None, route_layout="literal"):
+    if route_layout not in {"literal", "flat-html", "directory-clean"}:
+        raise ValueError("Unknown route layout")
     hreflang_severity = "error" if isinstance(policy, dict) and policy.get("mode") == "production" else "warning"
     root = root.resolve()
     # Google ownership tokens use an .html filename but are not HTML pages.
@@ -147,12 +154,19 @@ def audit(root, base_url, policy=None):
 
     candidates = sorted(root.rglob("*.html"))
     html_files = [file for file in candidates if not is_google_verification(file)]
-    routes = {built_route(f, root): f for f in html_files}
+    routes = {built_route(f, root, route_layout): f for f in html_files}
+    if len(routes) != len(html_files):
+        raise ValueError("Ambiguous export route mapping")
     aliases = {}
     for url in routes:
         if url.endswith("/") and url != "/":
             aliases[url.rstrip("/")] = url  # host may redirect slash, check production separately
             aliases[url + "index.html"] = url
+        elif route_layout == "directory-clean" and url != "/" and routes[url].name == "index.html":
+            # Explicit directory export convention; never infer from canonical.
+            # These aliases resolve to the same built file, not proof of HTTP redirects.
+            aliases[url + "/"] = url
+            aliases[url + "/index.html"] = url
     findings = []
     pages = []
     inbound = Counter({url: 0 for url in routes})
@@ -169,7 +183,7 @@ def audit(root, base_url, policy=None):
         return path if path in routes else aliases.get(path)
 
     for file in html_files:
-        url = built_route(file, root)
+        url = built_route(file, root, route_layout)
         parser = PageParser()
         try:
             parser.feed(file.read_text(encoding="utf-8", errors="replace"))
@@ -610,6 +624,7 @@ def audit(root, base_url, policy=None):
     counts = {s: sum(f["severity"] == s for f in findings) for s in ("error", "warning", "info")}
     return {
         "scope": "Built static HTML only; no HTTP/crawl rendering, Search Console, field CWV or ranking checks",
+        **({"route_layout": route_layout} if route_layout != "literal" else {}),
         "kind": "seo-static", "base_url": base_url, "pages_scanned": len(pages), "summary": counts,
         "pages": pages, "findings": findings,
     }
@@ -621,6 +636,7 @@ def main(argv=None):
     cli.add_argument("--base-url", required=True)
     cli.add_argument("--output", type=Path)
     cli.add_argument("--fail-on", choices=("error", "warning", "never"), default="error")
+    cli.add_argument("--route-layout", choices=("literal", "flat-html", "directory-clean"), default="literal", help="Explicit static host route convention: flat-html maps foo.html to /foo; directory-clean maps foo/index.html to /foo. Neither asserts live redirects.")
     cli.add_argument("--policy-json", type=Path, help="Optional explicit preview/production route contract")
     args = cli.parse_args(argv)
     if not args.site_dir.is_dir():
@@ -630,7 +646,7 @@ def main(argv=None):
         cli.error("--base-url must be an absolute HTTP(S) site origin without a path")
     try:
         policy = json.loads(args.policy_json.read_text(encoding="utf8")) if args.policy_json else None
-        report = audit(args.site_dir, args.base_url, policy)
+        report = audit(args.site_dir, args.base_url, policy, args.route_layout)
     except (OSError, ValueError, json.JSONDecodeError) as exc:
         cli.error(f"Invalid release policy: {exc}")
     data = json.dumps(report, ensure_ascii=False, indent=2) + "\n"
