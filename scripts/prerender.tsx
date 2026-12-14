@@ -48,8 +48,15 @@ for (const page of [...pages, { tab: 'not-found', path: '/404', meta: PAGE_META[
   const content = page.tab === 'widgets' ? html.match(/<main[\s\S]*?<\/main>/)![0] : renderToStaticMarkup(<>{Calculator && <div id="prerender-calculator"><Calculator /></div>}<StaticPageContent tab={page.tab} articleId={article?.id} /></>);
   if (page.tab !== 'not-found') documents.push({ tab: page.tab, meta: page.meta, text: htmlToText(content) });
   const navigation = Object.entries(TAB_ROUTES).filter(([tab]) => ['daily','counter','overtime','banco','sum','decimal','minutes','business','service','rate'].includes(tab)).map(([tab, path]) => `<li><a href="${path}">${escape(PAGE_H1_TITLES[tab])}</a></li>`).join('');
+  // Keep the static fallback navigable even before React loads. Use the
+  // existing route registry and headings; do not invent new destinations.
+  const additionalTabs = new Set(['faltas', 'insalubridade', 'seguro', 'excel', 'blog', 'privacy', 'terms']);
+  const additional = pages.filter(entry => additionalTabs.has(entry.tab) && !entry.path.startsWith('/guia-clt/') || entry.path === '/widgets')
+    .filter(entry => entry.path !== page.path)
+    .map(entry => `<li><a href="${entry.path}">${escape(entry.h1)}</a></li>`).join('');
+  const resourceNavigation = `<nav aria-label="Mais ferramentas e informações"><ul>${additional}</ul></nav>`;
   const breadcrumb = page.tab === 'ferias' || page.tab === 'rescisao' ? `<nav aria-label="Breadcrumb"><a href="/">Início</a> → ${escape(page.h1)}</nav>` : '';
-  const fallback = `<main>${breadcrumb}<h1>${escape(page.h1)}</h1><p>${escape(page.meta.description)}</p>${content}<nav aria-label="Calculadoras"><ul>${navigation}</ul></nav><noscript>Ative JavaScript para calcular e editar os valores.</noscript></main>`;
+  const fallback = `<main>${breadcrumb}<h1>${escape(page.h1)}</h1><p>${escape(page.meta.description)}</p>${content}<nav aria-label="Calculadoras"><ul>${navigation}</ul></nav>${resourceNavigation}<noscript>Ative JavaScript para calcular e editar os valores.</noscript></main>`;
   html = html.replace(/(<div id="root">)[\s\S]*?(<\/div>\s*<!-- \/prerender-root -->)/, `$1${fallback}$2`);
   const schema = buildStructuredData(page.tab, page.meta);
   html = html.replace(/(<meta property="og:type" content=")[^"]*("\s*\/?>)/, `$1${article ? 'article' : 'website'}$2`);
