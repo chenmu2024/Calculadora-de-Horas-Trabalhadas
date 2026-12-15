@@ -85,6 +85,7 @@ export const PAGE_META: Record<string, { title: string; description: string; can
     description: 'Use a calculadora de rescisão trabalhista para calcular saldo de salário, aviso prévio, 13º e férias. Estimativa bruta detalhada, com FGTS separado.',
     canonical: 'https://calculadoradehorastrabalhadas.org/calculadora-de-rescisao'
   },
+  fgts: { title: 'Calculadora de FGTS – Depósitos e Multa Rescisória', description: 'Calcule depósitos do FGTS por salário e mês, inclua 13º e estime a multa sobre a base rescisória oficial. Simulação gratuita no navegador.', canonical: 'https://calculadoradehorastrabalhadas.org/calculadora-fgts' },
   rate: {
     title: 'Calculadora de Valor da Hora Trabalhada - CLT',
     description: 'Descubra exatamente quanto vale a sua hora de trabalho. Cálculo do valor da hora com base no salário bruto e divisor oficial CLT.',

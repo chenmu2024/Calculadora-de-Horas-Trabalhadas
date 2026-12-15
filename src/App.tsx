@@ -33,6 +33,7 @@ const DecimoTerceiroCalculator = React.lazy(() => import('./components/DecimoTer
 const SeguroDesempregoCalculator = React.lazy(() => import('./components/SeguroDesempregoCalculator'));
 const InsalubridadePericulosidadeCalculator = React.lazy(() => import('./components/InsalubridadePericulosidadeCalculator'));
 const CltVsPjCalculator = React.lazy(() => import('./components/CltVsPjCalculator'));
+const FGTSCalculator = React.lazy(() => import('./components/FGTSCalculator'));
 const ExcelDownloadSection = React.lazy(() => import('./components/ExcelDownloadSection'));
 const BlogSection = React.lazy(() => import('./components/BlogSection'));
 
@@ -72,6 +73,7 @@ export const PAGE_SUBTITLES: Record<string, string> = {
   sum: 'Ferramenta rápida para somar e subtrair horas e minutos. Ideal para conferir cartões de ponto, atestados e relatórios de ponto.',
   holerite: 'Simule o seu holerite completo com cálculo de salário líquido, descontos de INSS, IRRF, vale transporte e adicionais.',
   rescisao: 'Use a calculadora para calcular rescisão trabalhista e conferir saldo de salário, aviso prévio, 13º e férias. Veja o cálculo de rescisão bruto, com FGTS separado.',
+  fgts: 'Calcule depósitos do FGTS por salário e mês, inclua 13º e estime a multa sobre a base rescisória oficial. Simulação gratuita no navegador.',
   rate: 'Descubra exatamente quanto vale a sua hora de trabalho com base no salário bruto e divisor oficial CLT.',
   overtime: 'Calcule o valor exato das suas horas extras com adicional de 50% em dias úteis e 100% aos domingos e feriados.',
   night: 'Calcule o valor do adicional noturno de 20% e a redução da hora ficta (52min30s) para jornadas noturnas na CLT.',
@@ -103,6 +105,7 @@ export const PAGE_H1_TITLES: Record<string, string> = {
   sum: 'Somador e Subtraidor de Horas Online',
   holerite: 'Simulador de Holerite e Salário Líquido (CLT)',
   rescisao: 'Calculadora de Rescisão Trabalhista',
+  fgts: 'Calculadora de FGTS',
   rate: 'Calculadora de Valor da Hora de Trabalho',
   overtime: 'Calculadora de Horas Extras e DSR (50% e 100%)',
   night: 'Calculadora de Adicional Noturno e Hora Ficta',
@@ -254,6 +257,7 @@ export default function App() {
                     {activeTab === 'sum' && <TimeSumCalculator onSelectTab={setActiveTab} />}
                     {activeTab === 'holerite' && <HoleriteCalculator onSelectTab={setActiveTab} />}
                     {activeTab === 'rescisao' && <RescisaoCalculator onSelectTab={setActiveTab} />}
+                    {activeTab === 'fgts' && <FGTSCalculator />}
                     {activeTab === 'rate' && <HourlyRateCalculator onSelectTab={setActiveTab} />}
                     {activeTab === 'overtime' && <OvertimeCalculator onSelectTab={setActiveTab} />}
                     {activeTab === 'night' && <NightHoursCalculator onSelectTab={setActiveTab} />}

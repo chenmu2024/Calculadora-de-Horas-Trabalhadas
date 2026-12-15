@@ -19,6 +19,7 @@ const TAB_NAMES: Record<string, string> = {
   sum: 'Somador de Horas',
   holerite: 'Simulador de Holerite',
   rescisao: 'Calculadora de Rescisão CLT',
+  fgts: 'Calculadora de FGTS',
   rate: 'Valor da Hora',
   overtime: 'Horas Extras',
   night: 'Adicional Noturno',

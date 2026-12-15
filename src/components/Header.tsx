@@ -30,6 +30,7 @@ export default function Header({ activeTab, setActiveTab, isDark, toggleDark, on
     { id: 'cltpj', label: 'CLT x PJ', icon: ArrowRightLeft },
     { id: 'holerite', label: 'Holerite', icon: FileText },
     { id: 'rescisao', label: 'Rescisão', icon: Briefcase },
+    { id: 'fgts', label: 'FGTS', icon: DollarSign },
     { id: 'rate', label: 'Valor Hora', icon: DollarSign },
     { id: 'banco', label: 'Banco', icon: Scale },
     { id: 'excel', label: 'Planilha', icon: FileSpreadsheet },

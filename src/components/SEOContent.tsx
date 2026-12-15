@@ -670,7 +670,7 @@ export default function SEOContent({ activeTab = 'daily', onSelectTab }: SEOCont
     }
   };
 
-  if (['ferias', 'rescisao', 'blog', 'about', 'contact', 'terms', 'privacy', 'sum', 'timesheet', 'monthly', 'excel', 'not-found'].includes(activeTab)) return null;
+  if (['fgts', 'ferias', 'rescisao', 'blog', 'about', 'contact', 'terms', 'privacy', 'sum', 'timesheet', 'monthly', 'excel', 'not-found'].includes(activeTab)) return null;
 
   return (
     <article className="bg-white dark:bg-neutral-900 p-6 md:p-8 rounded-2xl shadow-sm border border-neutral-200 dark:border-neutral-800 space-y-8 animate-in fade-in duration-300 transition-colors">
