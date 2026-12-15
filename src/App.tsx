@@ -35,6 +35,8 @@ const InsalubridadePericulosidadeCalculator = React.lazy(() => import('./compone
 const CltVsPjCalculator = React.lazy(() => import('./components/CltVsPjCalculator'));
 const FGTSCalculator = React.lazy(() => import('./components/FGTSCalculator'));
 const FolhaDePontoCalculator = React.lazy(() => import('./components/FolhaDePontoCalculator'));
+const FiscalTools = React.lazy(() => import('./components/FiscalTools'));
+const LaborHub = React.lazy(() => import('./components/LaborHub'));
 const ExcelDownloadSection = React.lazy(() => import('./components/ExcelDownloadSection'));
 const BlogSection = React.lazy(() => import('./components/BlogSection'));
 
@@ -87,6 +89,11 @@ export const PAGE_SUBTITLES: Record<string, string> = {
   cltpj: 'Compare seu salário líquido CLT com propostas PJ. Descubra quanto cobrar para manter seu padrão financeiro.',
   excel: 'Modelos de planilhas prontas para controle de ponto diário, semanal e mensal em Excel com fórmulas automáticas.',
   folha: 'Monte sua folha de ponto mensal com quatro marcações, metas diárias, saldo de horas, exportação Excel e CSV e impressão. Sem cadastro.',
+  inss: "Calcule o INSS mensal de 2026 com alíquotas progressivas, teto e memória por faixa.",
+  irrf: "Simule o IRRF mensal de 2026 com dependentes, INSS, deduções e redução do imposto.",
+  vale: "Calcule custo mensal de transporte, desconto do trabalhador e participação do empregador.",
+  liquido: "Calcule rapidamente o salário líquido mensal de 2026 após INSS, IRRF e outros descontos informados.",
+  laborhub: "Escolha calculadoras de rescisão, férias, FGTS, seguro-desemprego, salário líquido, INSS e folha de ponto.",
   blog: 'Aprenda tudo sobre regras de ponto, tolerância de 10 minutos, intervalo intrajornada, adicional noturno e divisor 220 da CLT.',
   about: 'Conheça nossa missão, transparência, precisão dos cálculos e compromisso com os direitos trabalhistas no Brasil.',
   contact: 'Entre em contato com nossa equipe para dúvidas sobre cálculos, report de divergências ou parcerias comerciais.',
@@ -120,6 +127,11 @@ export const PAGE_H1_TITLES: Record<string, string> = {
   cltpj: 'Calculadora CLT x PJ (Comparador de Salário Líquido)',
   excel: 'Planilhas de Controle de Ponto em Excel',
   folha: 'Folha de Ponto Online',
+  inss: "Calculadora de INSS",
+  irrf: "Calculadora de IRRF",
+  vale: "Calculadora de Vale-Transporte",
+  liquido: "Calculadora de Salário Líquido",
+  laborhub: "Calculadoras Trabalhistas",
   blog: 'Guia Completo da CLT e Horas Trabalhadas',
   about: 'Sobre Nós - Transparência e Precisão no Cálculo CLT',
   contact: 'Fale Conosco - Atendimento e Suporte',
@@ -273,6 +285,8 @@ export default function App() {
                     {activeTab === 'cltpj' && <CltVsPjCalculator onSelectTab={setActiveTab} />}
                     {activeTab === 'excel' && <ExcelDownloadSection />}
                     {activeTab === 'folha' && <FolhaDePontoCalculator />}
+                    {['inss','irrf','vale','liquido'].includes(activeTab) && <FiscalTools key={activeTab} mode={activeTab as 'inss'|'irrf'|'vale'|'liquido'} />}
+                    {activeTab === 'laborhub' && <LaborHub />}
                     {activeTab === 'blog' && <BlogSection onSelectCalculator={setActiveTab} />}
                   </Suspense></CalculatorErrorBoundary>
                 </div>

@@ -35,6 +35,11 @@ export default function Header({ activeTab, setActiveTab, isDark, toggleDark, on
     { id: 'banco', label: 'Banco', icon: Scale },
     { id: 'excel', label: 'Planilha', icon: FileSpreadsheet },
     { id: 'folha', label: 'Folha de Ponto', icon: Calendar },
+    { id: 'inss', label: 'INSS', icon: ShieldCheck },
+    { id: 'irrf', label: 'IRRF', icon: DollarSign },
+    { id: 'vale', label: 'Vale-Transporte', icon: Calendar },
+    { id: 'liquido', label: 'Salário Líquido', icon: DollarSign },
+    { id: 'laborhub', label: 'Cálculos Trabalhistas', icon: BookOpen },
     { id: 'blog', label: 'Guia CLT', icon: BookOpen },
   ];
 

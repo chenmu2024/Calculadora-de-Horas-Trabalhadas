@@ -107,6 +107,11 @@ export const PAGE_META: Record<string, { title: string; description: string; can
     canonical: 'https://calculadoradehorastrabalhadas.org/planilha-excel-ponto'
   },
   folha: { title: 'Folha de Ponto Online Grátis – Gerador Mensal', description: 'Monte sua folha de ponto mensal com quatro marcações, metas diárias, saldo de horas, exportação Excel e CSV e impressão. Sem cadastro.', canonical: 'https://calculadoradehorastrabalhadas.org/folha-de-ponto' },
+  inss: { title: "Calculadora de INSS 2026 – Desconto por Faixa", description: "Calcule o INSS mensal de 2026 com alíquotas progressivas, teto e memória por faixa.", canonical: 'https://calculadoradehorastrabalhadas.org/calculadora-inss' },
+  irrf: { title: "Calculadora de IRRF 2026 – Imposto de Renda Retido", description: "Simule o IRRF mensal de 2026 com dependentes, INSS, deduções e redução do imposto.", canonical: 'https://calculadoradehorastrabalhadas.org/calculadora-irrf' },
+  vale: { title: "Calculadora de Vale-Transporte – Desconto e Custo Mensal", description: "Calcule custo mensal de transporte, desconto do trabalhador e participação do empregador.", canonical: 'https://calculadoradehorastrabalhadas.org/calculadora-vale-transporte' },
+  liquido: { title: "Calculadora de Salário Líquido 2026 – INSS e IRRF", description: "Calcule rapidamente o salário líquido mensal de 2026 após INSS, IRRF e outros descontos informados.", canonical: 'https://calculadoradehorastrabalhadas.org/calculadora-salario-liquido' },
+  laborhub: { title: "Calculadoras Trabalhistas Online Grátis – CLT", description: "Escolha calculadoras de rescisão, férias, FGTS, seguro-desemprego, salário líquido, INSS e folha de ponto.", canonical: 'https://calculadoradehorastrabalhadas.org/calculadoras-trabalhistas' },
   blog: {
     title: 'Guia Completo da CLT e Horas Trabalhadas 2026',
     description: 'Aprenda tudo sobre regras de ponto, tolerância de 10 minutos, intervalo intrajornada, adicional noturno e divisor 220 da CLT.',

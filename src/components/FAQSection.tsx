@@ -258,7 +258,7 @@ export default function FAQSection({ activeTab = 'daily', onSelectTab }: FAQSect
     }))
   };
 
-  if (['ferias', 'rescisao', 'fgts', 'folha'].includes(activeTab)) return null;
+  if (['ferias', 'rescisao', 'fgts', 'folha', 'inss', 'irrf', 'vale', 'liquido', 'laborhub'].includes(activeTab)) return null;
 
   return (
     <div id="faq-section" className="bg-white dark:bg-neutral-900 rounded-2xl p-6 sm:p-8 border border-neutral-200 dark:border-neutral-700 shadow-sm animate-in fade-in duration-500 space-y-6">

@@ -1,3 +1,4 @@
+import LaborHub from './LaborHub';
 import HoursToolContent from './HoursToolContent';
 import { HOURS_CONTENT } from '../utils/hoursContent';
 import AboutUsPage from './AboutUsPage';
@@ -11,6 +12,7 @@ import CalculationReference from './CalculationReference';
 import { TOOL_ANSWERS } from '../utils/editorial';
 
 export default function StaticPageContent({ tab, articleId }: { tab: string; articleId?: string }) {
+  if (tab === 'laborhub') return <LaborHub />;
   if (tab === 'about') return <AboutUsPage onSelectCalculator={() => {}} />;
   if (tab === 'contact') return <ContactPage />;
   if (tab === 'terms') return <TermsPage />;
