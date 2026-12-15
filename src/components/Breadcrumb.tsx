@@ -36,6 +36,7 @@ const TAB_NAMES: Record<string, string> = {
   irrf: "Calculadora de IRRF",
   vale: "Calculadora de Vale-Transporte",
   liquido: "Calculadora de Salário Líquido",
+  projetos: 'Timesheet de Projetos',
   laborhub: "Calculadoras Trabalhistas",
   blog: 'Guia da CLT',
   about: 'Sobre Nós',

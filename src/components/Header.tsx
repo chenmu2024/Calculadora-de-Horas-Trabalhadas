@@ -39,6 +39,7 @@ export default function Header({ activeTab, setActiveTab, isDark, toggleDark, on
     { id: 'irrf', label: 'IRRF', icon: DollarSign },
     { id: 'vale', label: 'Vale-Transporte', icon: Calendar },
     { id: 'liquido', label: 'Salário Líquido', icon: DollarSign },
+    { id: 'projetos', label: 'Timesheet', icon: Clock },
     { id: 'laborhub', label: 'Cálculos Trabalhistas', icon: BookOpen },
     { id: 'blog', label: 'Guia CLT', icon: BookOpen },
   ];
