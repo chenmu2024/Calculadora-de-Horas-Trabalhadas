@@ -1,0 +1,66 @@
+import assert from 'node:assert/strict';
+import {mkdir,readFile,writeFile} from 'node:fs/promises';
+import {spawn} from 'node:child_process';
+import {chromium} from 'playwright';
+const dir='qa-browser';
+await mkdir(dir,{recursive:true});
+const origin='http://127.0.0.1:4179';
+const server=spawn(process.execPath,['scripts/serve.mjs'],{env:{...process.env,PORT:'4179'},stdio:['ignore','pipe','pipe']});
+let browser;
+const report={browser:'',pages:[],scenarios:[],failures:[]};
+const routes=[...((await readFile('dist/sitemap.xml','utf8')).matchAll(/<loc>([^<]+)<\/loc>/g))].map(m=>new URL(m[1]).pathname);
+const important=new Set(['/','/calculadora-fgts','/folha-de-ponto','/timesheet-projetos','/simulador-de-escala','/calculadora-salario-liquido','/calculadora-inss','/calculadora-irrf','/calculadora-vale-transporte','/calculadoras-trabalhistas','/calculadora-de-rescisao','/calculadora-de-ferias']);
+const slug=p=>p==='/'?'home':p.slice(1).replaceAll('/','-');
+const special=new Set(['/widgets','/sobre','/contato','/termos','/privacidade','/guia-clt']);
+async function ready(page,path){
+ const r=await page.goto(origin+path,{waitUntil:'domcontentloaded'});
+ assert.equal(r?.status(),200);
+ await page.locator('h1').first().waitFor({state:'visible'});
+ if(path!=='/widgets'){
+  await page.locator('button[aria-label="Abrir Menu"]').waitFor({state:'visible'});
+  if(!special.has(path)&&!path.startsWith('/guia-clt/')){
+   await page.locator('#main-calculator').waitFor({state:'visible'});
+   await page.waitForFunction(()=>{const c=document.querySelector('#main-calculator');return c&&!c.querySelector('[aria-busy="true"]')&&!c.textContent.includes('Carregando calculadora')&&!!c.querySelector('input,button,a,select');});
+  }
+ }
+ assert.equal(await page.locator('h1').count(),1);
+ assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'),'https://calculadoradehorastrabalhadas.org'+path);
+ assert.equal(new URL(page.url()).pathname,path);
+ assert.equal(await page.getByText(/Não foi possível carregar/).count(),0);
+}
+async function scenario(name,fn){try{await fn();report.scenarios.push({name,pass:true});}catch(e){report.scenarios.push({name,pass:false,error:String(e)});report.failures.push({name,error:String(e)});}}
+async function download(page,button,ext,check){const [d]=await Promise.all([page.waitForEvent('download'),button.click()]);assert.ok(d.suggestedFilename().endsWith(ext),d.suggestedFilename());const bytes=await readFile(await d.path());assert.ok(bytes.length>10);if(check)check(bytes);}
+try{
+ await new Promise((resolve,reject)=>{const t=setTimeout(()=>reject(Error('Preview startup timeout')),10000);server.once('error',reject);server.stdout.on('data',d=>{if(d.toString().includes('Preview ready')){clearTimeout(t);resolve();}});});
+ browser=await chromium.launch({channel:'chrome',headless:true,args:['--no-sandbox']});report.browser=browser.version();
+ for(const [name,width,height] of [['desktop',1440,900],['mobile',390,844]]){
+  const ctx=await browser.newContext({viewport:{width,height},acceptDownloads:true,serviceWorkers:'block',locale:'pt-BR'});
+  const page=await ctx.newPage();page.setDefaultTimeout(12000);page.setDefaultNavigationTimeout(20000);let errors=[];
+  page.on('pageerror',e=>errors.push(String(e)));page.on('dialog',d=>d.accept().catch(()=>{}));
+  for(const path of routes){
+   errors=[];
+   try{
+    await ready(page,path);
+    const layout=await page.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,h1:document.querySelector('h1')?.textContent,firstInputBottom:document.querySelector('#main-calculator input:not([type=hidden])')?.getBoundingClientRect().bottom??null}));
+    assert.ok(layout.scroll<=layout.width+2,'Horizontal page overflow '+JSON.stringify(layout));
+    assert.deepEqual(errors,[]);
+    if(important.has(path))await page.screenshot({path:dir+'/'+name+'-'+slug(path)+'.png',animations:'disabled'});
+    report.pages.push({viewport:name,path,pass:true,...layout});
+   }catch(e){report.pages.push({viewport:name,path,pass:false,error:String(e)});report.failures.push({viewport:name,path,error:String(e)});await page.screenshot({path:dir+'/'+name+'-'+slug(path)+'-failure.png'}).catch(()=>{});}
+  }
+  if(name==='mobile')await scenario('mobile menu links all 31 calculators',async()=>{await ready(page,'/');await page.getByRole('button',{name:'Abrir Menu'}).click();const menu=page.locator('#tool-menu');await menu.waitFor();assert.equal(await menu.locator('section a').count(),31);await menu.getByRole('link',{name:'Folha de ponto',exact:true}).click();await page.waitForURL('**/folha-de-ponto');await page.locator('#main-calculator').getByRole('button',{name:'Salvar neste navegador',exact:true}).waitFor();});
+  await ctx.close();
+ }
+ const ctx=await browser.newContext({viewport:{width:1440,height:900},acceptDownloads:true,serviceWorkers:'block',locale:'pt-BR'});
+ const p=await ctx.newPage();p.setDefaultTimeout(12000);p.on('dialog',d=>d.accept().catch(()=>{}));const tool=()=>p.locator('#main-calculator');
+ await scenario('FGTS rates and CSV',async()=>{await ready(p,'/calculadora-fgts');await tool().locator('select').first().selectOption('aprendiz');await tool().getByText(/720,00/).first().waitFor();await tool().locator('select').first().selectOption('domestico');await tool().getByText(/1\.152,00/).first().waitFor();await download(p,tool().getByRole('button',{name:'Exportar CSV',exact:true}),'.csv',b=>assert.ok(b.toString().includes('Depositos estimados')));});
+ await scenario('monthly sheet input, save, reload, restore and real XLSX',async()=>{await ready(p,'/folha-de-ponto');const month=tool().locator('input[type=month]');await month.fill('2026-12');await tool().getByLabel('Entrada 2026-12-01',{exact:true}).fill('08:00');await tool().getByLabel('Saída intervalo 2026-12-01',{exact:true}).fill('12:00');await tool().getByLabel('Retorno 2026-12-01',{exact:true}).fill('13:00');await tool().getByLabel('Saída 2026-12-01',{exact:true}).fill('17:00');await tool().getByRole('button',{name:'Salvar neste navegador',exact:true}).click();await tool().getByText('Salvo neste navegador.',{exact:true}).waitFor();await p.reload();await tool().locator('input[type=month]').fill('2026-12');await tool().getByRole('button',{name:'Restaurar salvo',exact:true}).click();assert.equal(await tool().getByLabel('Entrada 2026-12-01',{exact:true}).inputValue(),'08:00');await download(p,tool().getByRole('button',{name:'Baixar Excel',exact:true}),'.xlsx',b=>assert.equal(b.subarray(0,2).toString(),'PK'));await download(p,tool().getByRole('button',{name:'Backup JSON',exact:true}),'.json',b=>assert.equal(JSON.parse(b.toString()).rows[0].start,'08:00'));});
+ await scenario('project record, persistence and CSV',async()=>{await ready(p,'/timesheet-projetos');await tool().getByLabel('Projeto',{exact:true}).fill('QA projeto');await tool().getByLabel('Tarifa R$/h',{exact:true}).fill('80');await tool().getByRole('button',{name:'Adicionar registro',exact:true}).click();await tool().getByText('Registro salvo neste navegador.',{exact:true}).waitFor();await p.reload();await tool().getByRole('heading',{name:'Registros (1)',exact:true}).waitFor();await download(p,tool().getByRole('button',{name:'Exportar CSV do período',exact:true}),'.csv',b=>assert.ok(b.toString().includes('QA projeto')));});
+ await scenario('shift calendar exports ICS',async()=>{await ready(p,'/simulador-de-escala');await tool().locator('select').first().selectOption('12x36');await download(p,tool().getByRole('button',{name:'Baixar calendário ICS',exact:true}),'.ics',b=>assert.ok(b.toString().includes('BEGIN:VEVENT')));});
+ await ctx.close();
+}finally{
+ await browser?.close();server.kill();
+ await writeFile(dir+'/report.json',JSON.stringify(report,null,2));
+ console.log(JSON.stringify({browser:report.browser,pages:report.pages.length,passed:report.pages.filter(p=>p.pass).length,scenarios:report.scenarios,failures:report.failures},null,2));
+}
+assert.equal(report.failures.length,0,'Browser acceptance failures; inspect report and screenshots.');

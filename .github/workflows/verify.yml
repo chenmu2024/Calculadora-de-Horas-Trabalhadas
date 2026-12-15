@@ -35,3 +35,18 @@ jobs:
           path: qa-seo/
           retention-days: 7
           if-no-files-found: warn
+
+      - name: Install browser acceptance driver (V2 release only)
+        if: github.event_name == 'pull_request' && github.head_ref == 'v2/labor-calculations-seo'
+        run: npm install --no-save --package-lock=false --ignore-scripts playwright@1.51.1
+      - name: Chrome desktop and mobile acceptance (V2 release only)
+        if: github.event_name == 'pull_request' && github.head_ref == 'v2/labor-calculations-seo'
+        run: node scripts/release-browser.mjs
+      - name: Retain browser acceptance evidence
+        if: always() && github.event_name == 'pull_request' && github.head_ref == 'v2/labor-calculations-seo'
+        uses: actions/upload-artifact@v4
+        with:
+          name: v2-browser-acceptance
+          path: qa-browser/
+          retention-days: 7
+          if-no-files-found: warn
