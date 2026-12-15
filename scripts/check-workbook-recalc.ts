@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import {buildWorkbook} from '../src/utils/workbook';
 import {monthRows,workbookRows} from '../src/lib/calculations/folha';
 // Test-only independent formula evaluator; no production dependency.
-import {HyperFormula} from 'hyperformula';
+const qaEngine: string = 'hyperformula';
+const {HyperFormula} = await import(qaEngine);
 const bytes=buildWorkbook(workbookRows(monthRows('2026-12')),0);
 function sheetXML(data:Uint8Array){
  const view=new DataView(data.buffer,data.byteOffset,data.byteLength);
