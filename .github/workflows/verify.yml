@@ -50,3 +50,9 @@ jobs:
           path: qa-browser/
           retention-days: 7
           if-no-files-found: warn
+
+      - name: Check actual Cloudflare route layout (V2 release only)
+        if: always() && github.event_name == 'pull_request' && github.head_ref == 'v2/labor-calculations-seo'
+        run: |
+          # Immutable deployment of 8fb3dc8: same route layout as the mobile-only fix.
+          npm run check:live -- https://9d326fa7.calculadora-de-horas-trabalhadas.pages.dev

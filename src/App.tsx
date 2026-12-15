@@ -258,7 +258,7 @@ export default function App() {
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
             {/* Main Column (8 cols) */}
-            <div className="lg:col-span-8 space-y-8">
+            <div className="lg:col-span-8 min-w-0 space-y-8">
               
               {/* Main Calculator Container Card */}
               {activeTab === 'not-found' ? (
