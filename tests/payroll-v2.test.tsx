@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {renderToStaticMarkup} from 'react-dom/server';
+import {inssBreakdown,salaryEstimate,valeEstimate} from '../src/lib/calculations/payroll';
+import FiscalTools from '../src/components/FiscalTools';
+import LaborHub from '../src/components/LaborHub';
+import {TAB_ROUTES} from '../src/utils/routes';
+import {PAGE_META} from '../src/components/SEOHead';
+import {buildStructuredData} from '../src/utils/structuredData';
+test('progressive contribution, tax reduction and transport caps',()=>{assert.equal(inssBreakdown(3000).total,248.6);assert.equal(inssBreakdown(0).total,0);assert.equal(inssBreakdown(100000).total,inssBreakdown(8475.55).total);assert.equal(salaryEstimate(3000,0,0,0).net,2751.4);assert.equal(salaryEstimate(4500,0,0,0).tax.tax,0);assert.throws(()=>salaryEstimate(3000,1,100,0));assert.deepEqual(valeEstimate(2500,22,2,5),{cost:220,employee:150,employer:70});assert.deepEqual(valeEstimate(5000,10,2,5),{cost:100,employee:100,employer:0});assert.throws(()=>valeEstimate(2500,32,2,5));});
+test('fiscal pages render and hub uses real links',()=>{for(const mode of ['inss','irrf','vale','liquido'] as const){assert.ok(renderToStaticMarkup(<FiscalTools mode={mode}/>).includes('Imprimir resultado'));assert.ok(PAGE_META[mode].canonical.endsWith(TAB_ROUTES[mode]));}const html=renderToStaticMarkup(<LaborHub/>);for(const path of ['/calculadora-fgts','/calculadora-inss','/folha-de-ponto','/calculadora-salario-liquido'])assert.ok(html.includes(path));assert.ok(!buildStructuredData('laborhub',PAGE_META.laborhub)['@graph'].some(x=>x['@type']==='WebApplication'));});

@@ -20,7 +20,7 @@ Os títulos, descrições, H1 das calculadoras, URLs originais, meta keywords e 
 
 ## Depois de publicar
 
-Execute `npm run check:live` para o domínio oficial ou `npm run check:live -- https://dominio-de-preview.example`. O comando é somente leitura e confere 27 respostas HTTP, corpo dos artigos, canonical, indexabilidade, arquivos de descoberta, redirecionamentos e erro 404. Não confirma que mecanismos de busca já indexaram o site.
+Execute `npm run check:live` para o domínio oficial ou `npm run check:live -- https://dominio-de-preview.example`. O comando é somente leitura e confere todas as páginas do sitemap e o endereço final sem barra, corpo dos artigos, canonical, indexabilidade, arquivos de descoberta, redirecionamentos e erro 404. Não confirma que mecanismos de busca já indexaram o site.
 
 No Search Console, use a propriedade do domínio correto, envie `/sitemap.xml` e inspecione ao menos a página inicial, um artigo e um simulador fiscal. Confira o HTML recebido, a canonical escolhida pelo Google e os motivos de exclusão. Já existe uma meta de verificação no projeto; ela foi preservada, mas a titularidade da propriedade não foi confirmada.
 
@@ -47,3 +47,6 @@ Os módulos de artigos deixam de ser montados automaticamente em todas as calcul
 - [OpenAI: crawlers](https://developers.openai.com/api/docs/bots)
 
 Arquivos de IA e dados estruturados não garantem classificação, indexação ou citação. Priorize texto acessível, consistência das regras, fontes e utilidade para o leitor.
+
+### URLs canônicas no Cloudflare Pages
+A exportação gera `rota.html` para cada rota sem barra, preserva o `index.html` da raiz e `404.html` real. O arquivo `_redirects` gerado preserva aliases antigos e redireciona `/rota/` e `/rota/index.html` para `/rota`. O teste local cobre esse contrato, mas o comportamento real deve ser confirmado no preview do Cloudflare antes de considerar a migração concluída.

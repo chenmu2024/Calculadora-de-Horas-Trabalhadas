@@ -1,3 +1,9 @@
+import { TOOL_GROUPS } from '../src/utils/toolNavigation';
+import ShiftCalendar from '../src/components/ShiftCalendar';
+import ProjectTimesheet from '../src/components/ProjectTimesheet';
+import FiscalTools from '../src/components/FiscalTools';
+import FolhaDePontoCalculator from '../src/components/FolhaDePontoCalculator';
+import FGTSCalculator from '../src/components/FGTSCalculator';
 import RescisaoCalculator from '../src/components/RescisaoCalculator';
 import FeriasCalculator from '../src/components/FeriasCalculator';
 import { LABOR_REVIEWED } from '../src/lib/legal-rules/2026';
@@ -13,7 +19,7 @@ import ServiceTimeCalculator from '../src/components/ServiceTimeCalculator';
 import HoursMinutesCalculator from '../src/components/HoursMinutesCalculator';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { readFile, writeFile, mkdir, readdir } from 'node:fs/promises';
+import { readFile, writeFile, mkdir, readdir, rm } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import { PAGE_META } from '../src/components/SEOHead';
@@ -26,7 +32,7 @@ import { TAB_ROUTES, PATH_TO_TAB } from '../src/utils/routes';
 import { ARTICLE_META } from '../src/utils/articles';
 import { WIDGET_META } from '../src/utils/widgets';
 
-const calculators: Record<string, React.ComponentType> = { rescisao: RescisaoCalculator, ferias: FeriasCalculator, daily: DailyCalculator, sum: TimeSumCalculator, banco: BancoDeHorasCalculator, rate: HourlyRateCalculator, overtime: OvertimeCalculator, counter: HourCounterCalculator, decimal: DecimalHoursCalculator, business: BusinessDaysCalculator, service: ServiceTimeCalculator, minutes: HoursMinutesCalculator };
+const calculators: Record<string, React.ComponentType> = { escalas: ShiftCalendar, projetos: ProjectTimesheet, inss: () => <FiscalTools mode="inss" />, irrf: () => <FiscalTools mode="irrf" />, vale: () => <FiscalTools mode="vale" />, liquido: () => <FiscalTools mode="liquido" />, folha: FolhaDePontoCalculator, fgts: FGTSCalculator, rescisao: RescisaoCalculator, ferias: FeriasCalculator, daily: DailyCalculator, sum: TimeSumCalculator, banco: BancoDeHorasCalculator, rate: HourlyRateCalculator, overtime: OvertimeCalculator, counter: HourCounterCalculator, decimal: DecimalHoursCalculator, business: BusinessDaysCalculator, service: ServiceTimeCalculator, minutes: HoursMinutesCalculator };
 const escape = (value: string) => value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const base = await readFile('dist/index.html', 'utf8');
 if (!base.includes('<!-- /prerender-root -->')) throw new Error('Missing pre-render root boundary');
@@ -47,10 +53,10 @@ for (const page of [...pages, { tab: 'not-found', path: '/404', meta: PAGE_META[
   const Calculator = calculators[page.tab];
   const content = page.tab === 'widgets' ? html.match(/<main[\s\S]*?<\/main>/)![0] : renderToStaticMarkup(<>{Calculator && <div id="prerender-calculator"><Calculator /></div>}<StaticPageContent tab={page.tab} articleId={article?.id} /></>);
   if (page.tab !== 'not-found') documents.push({ tab: page.tab, meta: page.meta, text: htmlToText(content) });
-  const navigation = Object.entries(TAB_ROUTES).filter(([tab]) => ['daily','counter','overtime','banco','sum','decimal','minutes','business','service','rate'].includes(tab)).map(([tab, path]) => `<li><a href="${path}">${escape(PAGE_H1_TITLES[tab])}</a></li>`).join('');
+  const navigation = TOOL_GROUPS.flatMap(group=>group.items).filter(([tab])=>tab!==page.tab).map(([tab,label])=>`<li><a href="${TAB_ROUTES[tab]}">${escape(label)}</a></li>`).join('');
   // Keep the static fallback navigable even before React loads. Use the
   // existing route registry and headings; do not invent new destinations.
-  const additionalTabs = new Set(['faltas', 'insalubridade', 'seguro', 'excel', 'blog', 'privacy', 'terms']);
+  const additionalTabs = new Set(['laborhub', 'blog', 'about', 'contact', 'privacy', 'terms']);
   const additional = pages.filter(entry => additionalTabs.has(entry.tab) && !entry.path.startsWith('/guia-clt/') || entry.path === '/widgets')
     .filter(entry => entry.path !== page.path)
     .map(entry => `<li><a href="${entry.path}">${escape(entry.h1)}</a></li>`).join('');
@@ -62,15 +68,20 @@ for (const page of [...pages, { tab: 'not-found', path: '/404', meta: PAGE_META[
   html = html.replace(/(<meta property="og:type" content=")[^"]*("\s*\/?>)/, `$1${article ? 'article' : 'website'}$2`);
   if (page.tab !== 'not-found') html = html.replace('</head>', `<meta property="og:updated_time" content="${updated}" />${article ? `<meta property="article:modified_time" content="${CONTENT_UPDATED}" />` : ''}</head>`);
   html = html.replace('</head>', `<script id="jsonld-schema" type="application/ld+json">${JSON.stringify(schema).replace(/</g, '\\u003c')}</script></head>`);
-  const filename = page.path === '/' ? 'dist/index.html' : page.path === '/404' ? 'dist/404.html' : `dist${page.path}/index.html`;
+  const filename = page.path === '/' ? 'dist/index.html' : page.path === '/404' ? 'dist/404.html' : `dist${page.path}.html`;
   await mkdir(join(filename, '..'), { recursive: true });
   await writeFile(filename, html);
 }
+// Cloudflare Pages serves flat .html files at extensionless URLs. Remove the old directory-index outputs for the two Vite entries.
+await rm('dist/widgets/index.html');
+await writeFile('dist/embed/horas.html', await readFile('dist/embed/horas/index.html'));
+await rm('dist/embed/horas/index.html');
 const aliases = Object.entries(PATH_TO_TAB).filter(([path, tab]) => path !== TAB_ROUTES[tab]).map(([path, tab]) => ({ source: path, destination: TAB_ROUTES[tab], permanent: true }));
-const redirects = aliases.map(row => `${row.source} ${row.destination} 301`).join('\n') + '\n' + pages.filter(page => page.path !== '/').map(page => `${page.path} ${page.path}/index.html 200`).join('\n');
-await writeFile('dist/_redirects', redirects + '\n/embed/horas /embed/horas/index.html 200\n/* /404.html 404\n');
-// Vercel supports a normal 404 file and these explicit rewrites; no broad SPA fallback.
-await writeFile('vercel.json', JSON.stringify({ redirects: aliases, rewrites: [...pages.filter(page => page.path !== '/').map(page => ({ source: page.path, destination: page.path + '/index.html' })), { source: '/embed/horas', destination: '/embed/horas/index.html' }] }, null, 2) + '\n');
+const cleanPaths = [...pages.filter(page => page.path !== '/').map(page => page.path), '/embed/horas'];
+const legacyIndexRedirects = cleanPaths.flatMap(path => [{source:path+'/',destination:path,permanent:true},{source:path+'/index.html',destination:path,permanent:true}]);
+const redirectRules = [...aliases, ...legacyIndexRedirects];
+await writeFile('dist/_redirects', redirectRules.map(row => `${row.source} ${row.destination} 301`).join('\n')+'\n');
+await writeFile('vercel.json', JSON.stringify({ redirects: redirectRules, rewrites: cleanPaths.map(path => ({ source:path, destination:path+'.html' })) }, null, 2)+'\n');
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${pages.map(page => `<url><loc>${page.meta.canonical}</loc><lastmod>${page.tab === 'ferias' || page.tab === 'rescisao' ? LABOR_REVIEWED : CONTENT_UPDATED}</lastmod></url>`).join('')}</urlset>`;
 await writeFile('dist/sitemap.xml', sitemap);
 const context = buildAIContext(documents);

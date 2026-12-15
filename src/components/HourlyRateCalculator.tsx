@@ -239,7 +239,8 @@ Calculado em calculadoradehorastrabalhadas.org`;
             </label>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
               {[
-                { label: '44h / semana', div: '220', hours: '44', desc: 'Padrão Geral (Divisor 220)' },
+                { label: '44h / semana', div: '220', hours: '44', desc: 'Divisor 220 quando aplicável' },
+                { label: '42h / semana', div: '210', hours: '42', desc: 'Divisor 210 quando aplicável' },
                 { label: '40h / semana', div: '200', hours: '40', desc: 'Escritórios / TI (Divisor 200)' },
                 { label: '36h / semana', div: '180', hours: '36', desc: 'Saúde / Turnos (Divisor 180)' },
                 { label: '30h / semana', div: '150', hours: '30', desc: 'Bancários / Meio Turno (Divisor 150)' },

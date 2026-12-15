@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import { Calendar, Copy, Check, Printer } from 'lucide-react';
 import InternalLinkCTA from './InternalLinkCTA';
 import LaborBreakdown, { formatLaborBRL as formatBRL, type LaborRow } from './LaborBreakdown';
+import LaborNetEstimate from './LaborNetEstimate';
 import { calculateFerias } from '../lib/calculations/ferias';
 import { LABOR_REVIEWED } from '../lib/legal-rules/2026';
 
@@ -113,10 +114,11 @@ export default function FeriasCalculator({ onSelectTab }: FeriasCalculatorProps)
           <div className="bg-teal-950/80 p-5 rounded-xl border border-teal-800 space-y-3">
             <h3 className="text-sm text-teal-200 font-semibold">Total bruto estimado</h3>
             <p className="text-3xl font-black break-words">{formatBRL(result.total)}</p>
-            <p className="text-xs text-teal-100">Férias + terço + abono + terço sobre abono. Sem estimar INSS/IRRF, adiantamento do 13º ou salário dos dias trabalhados.</p>
+            <p className="text-xs text-teal-100">Férias + terço + abono + terço sobre abono. Antes de INSS/IRRF. Não inclui adiantamento do 13º ou salário dos dias trabalhados.</p>
             <button onClick={copyResults} className="bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold py-3 px-5 rounded-xl flex items-center gap-2">{copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}{copied ? 'Copiado!' : 'Copiar cálculo de férias'}</button>
           </div>
         </div>
+        <LaborNetEstimate key={mode} mode="vacation" gross={result.total} vacation={result.vacation} third={result.third} abonoThird={result.abonoThird} indemnified={mode==='proporcionais'}/>
         {result.annualDays === 0 && <p role="note" className="text-sm">Mais de 32 faltas injustificadas no período: não há dias de férias nessa faixa do art. 130. Confira o registro e as hipóteses de ausência justificada.</p>}
       </>}
 

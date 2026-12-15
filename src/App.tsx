@@ -33,6 +33,12 @@ const DecimoTerceiroCalculator = React.lazy(() => import('./components/DecimoTer
 const SeguroDesempregoCalculator = React.lazy(() => import('./components/SeguroDesempregoCalculator'));
 const InsalubridadePericulosidadeCalculator = React.lazy(() => import('./components/InsalubridadePericulosidadeCalculator'));
 const CltVsPjCalculator = React.lazy(() => import('./components/CltVsPjCalculator'));
+const FGTSCalculator = React.lazy(() => import('./components/FGTSCalculator'));
+const FolhaDePontoCalculator = React.lazy(() => import('./components/FolhaDePontoCalculator'));
+const FiscalTools = React.lazy(() => import('./components/FiscalTools'));
+const ProjectTimesheet = React.lazy(() => import('./components/ProjectTimesheet'));
+const ShiftCalendar = React.lazy(() => import('./components/ShiftCalendar'));
+const LaborHub = React.lazy(() => import('./components/LaborHub'));
 const ExcelDownloadSection = React.lazy(() => import('./components/ExcelDownloadSection'));
 const BlogSection = React.lazy(() => import('./components/BlogSection'));
 
@@ -59,6 +65,8 @@ import { useDarkMode } from './hooks/useDarkMode';
 const initialCalculatorHTML = typeof document === 'undefined' ? '' : document.getElementById('prerender-calculator')?.innerHTML ?? '';
 const initialTab = getTabFromLocation();
 
+import WorkweekTransition, { WORKWEEK_TABS } from './components/WorkweekTransition';
+
 export const PAGE_SUBTITLES: Record<string, string> = {
   daily: 'Use a calculadora de horas para calcular horas trabalhadas, intervalo, saldo da jornada e hora extra.',
   counter: "Calcule o tempo entre dois horários, inclusive ao cruzar a meia-noite. Veja HH:MM e decimal.",
@@ -67,22 +75,31 @@ export const PAGE_SUBTITLES: Record<string, string> = {
   service: "Calcule o intervalo entre datas em anos, meses e dias, com o total de dias corridos.",
   minutes: "Some e subtraia durações com segundos opcionais. Veja total de minutos e horas decimais.",
   timesheet: 'Calcule o cartão de ponto da semana completa. Apuração automática de horas normais, banco de horas e saldo de horas extras.',
-  monthly: 'Calcule o total de horas trabalhadas no mês inteiro com simulação completa do divisor 220, saldo de horas e total a receber.',
+  monthly: 'Calcule o total de horas trabalhadas no mês inteiro com divisor contratual informado, saldo de horas e total a receber.',
   banco: 'Descubra se você tem horas a compensar ou a receber como hora extra conforme a convenção CLT.',
   sum: 'Ferramenta rápida para somar e subtrair horas e minutos. Ideal para conferir cartões de ponto, atestados e relatórios de ponto.',
   holerite: 'Simule o seu holerite completo com cálculo de salário líquido, descontos de INSS, IRRF, vale transporte e adicionais.',
-  rescisao: 'Use a calculadora para calcular rescisão trabalhista e conferir saldo de salário, aviso prévio, 13º e férias. Veja o cálculo de rescisão bruto, com FGTS separado.',
+  rescisao: 'Use a calculadora para calcular rescisão trabalhista e conferir saldo de salário, aviso prévio, 13º e férias. Veja as verbas, FGTS separado e estimativa líquida opcional.',
+  fgts: 'Calcule depósitos do FGTS por salário e mês, inclua 13º e estime a multa sobre a base rescisória oficial. Simulação gratuita no navegador.',
   rate: 'Descubra exatamente quanto vale a sua hora de trabalho com base no salário bruto e divisor oficial CLT.',
   overtime: 'Calcule o valor exato das suas horas extras com adicional de 50% em dias úteis e 100% aos domingos e feriados.',
   night: 'Calcule o valor do adicional noturno de 20% e a redução da hora ficta (52min30s) para jornadas noturnas na CLT.',
   escala12x36: 'Plantões de 12 horas com cálculo de hora noturna, feriados trabalhados em dobro e estimativa de remuneração.',
   faltas: 'Calcule os descontos de atrasos por minuto, faltas injustificadas e reflexo na perda do DSR (Lei 605/49).',
-  ferias: 'Confira o cálculo de férias integrais ou férias proporcionais, com 1/3 constitucional, médias, faltas injustificadas e abono pecuniário. Estimativa bruta, sem salvar seus dados.',
+  ferias: 'Confira o cálculo de férias integrais ou férias proporcionais, com 1/3 constitucional, médias, faltas injustificadas e abono pecuniário. Estimativa bruta e líquida opcional, sem salvar seus dados.',
   decimo: 'Simule a 1ª e 2ª parcelas do 13º salário com cálculo de meses trabalhados e deduções progressivas de 2026.',
   seguro: 'Calcule a quantidade de parcelas (3 a 5) e o valor de cada parcela do seguro-desemprego segundo a tabela oficial do MTE.',
   insalubridade: 'Calcule adicionais de insalubridade (10%, 20%, 40%) e periculosidade (30%) com reflexos em 13º, férias e FGTS.',
   cltpj: 'Compare seu salário líquido CLT com propostas PJ. Descubra quanto cobrar para manter seu padrão financeiro.',
   excel: 'Modelos de planilhas prontas para controle de ponto diário, semanal e mensal em Excel com fórmulas automáticas.',
+  folha: 'Monte sua folha de ponto mensal com quatro marcações, metas diárias, saldo de horas, exportação Excel e CSV e impressão. Sem cadastro.',
+  inss: "Calcule o INSS mensal de 2026 com alíquotas progressivas, teto e memória por faixa.",
+  irrf: "Simule o IRRF mensal de 2026 com dependentes, INSS, deduções e redução do imposto.",
+  vale: "Calcule custo mensal de transporte, desconto do trabalhador e participação do empregador.",
+  liquido: "Calcule rapidamente o salário líquido mensal de 2026 após INSS, IRRF e outros descontos informados.",
+  projetos: 'Registre horas por projeto, cliente e tarefa, calcule valores faturáveis, filtre por período e exporte relatórios CSV. Sem cadastro.',
+  escalas: 'Gere um calendário mensal de trabalho e folgas com ciclos 5x2, 6x1, 12x36 ou personalizados. Exporte CSV ou calendário ICS.',
+  laborhub: "Escolha calculadoras de rescisão, férias, FGTS, seguro-desemprego, salário líquido, INSS e folha de ponto.",
   blog: 'Aprenda tudo sobre regras de ponto, tolerância de 10 minutos, intervalo intrajornada, adicional noturno e divisor 220 da CLT.',
   about: 'Conheça nossa missão, transparência, precisão dos cálculos e compromisso com os direitos trabalhistas no Brasil.',
   contact: 'Entre em contato com nossa equipe para dúvidas sobre cálculos, report de divergências ou parcerias comerciais.',
@@ -97,12 +114,13 @@ export const PAGE_H1_TITLES: Record<string, string> = {
   business: "Calculadora de Dias Úteis",
   service: "Calculadora de Tempo de Serviço",
   minutes: "Calculadora de Horas e Minutos",
-  timesheet: 'Calculadora de Horas Trabalhadas Semanal (CLT 44h)',
+  timesheet: 'Calculadora de Horas Trabalhadas Semanal',
   monthly: 'Calculadora de Horas Trabalhadas Mensal',
   banco: 'Calculadora de Banco de Horas (Saldo Positivo e Negativo)',
   sum: 'Somador e Subtraidor de Horas Online',
-  holerite: 'Simulador de Holerite e Salário Líquido (CLT)',
+  holerite: 'Simulador de Holerite Completo (CLT)',
   rescisao: 'Calculadora de Rescisão Trabalhista',
+  fgts: 'Calculadora de FGTS',
   rate: 'Calculadora de Valor da Hora de Trabalho',
   overtime: 'Calculadora de Horas Extras e DSR (50% e 100%)',
   night: 'Calculadora de Adicional Noturno e Hora Ficta',
@@ -114,6 +132,14 @@ export const PAGE_H1_TITLES: Record<string, string> = {
   insalubridade: 'Calculadora de Insalubridade e Periculosidade',
   cltpj: 'Calculadora CLT x PJ (Comparador de Salário Líquido)',
   excel: 'Planilhas de Controle de Ponto em Excel',
+  folha: 'Folha de Ponto Online',
+  inss: "Calculadora de INSS",
+  irrf: "Calculadora de IRRF",
+  vale: "Calculadora de Vale-Transporte",
+  liquido: "Calculadora de Salário Líquido",
+  projetos: 'Timesheet de Projetos',
+  escalas: 'Simulador de Escala de Trabalho',
+  laborhub: "Calculadoras Trabalhistas",
   blog: 'Guia Completo da CLT e Horas Trabalhadas',
   about: 'Sobre Nós - Transparência e Precisão no Cálculo CLT',
   contact: 'Fale Conosco - Atendimento e Suporte',
@@ -232,7 +258,7 @@ export default function App() {
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
             {/* Main Column (8 cols) */}
-            <div className="lg:col-span-8 space-y-8">
+            <div className="lg:col-span-8 min-w-0 space-y-8">
               
               {/* Main Calculator Container Card */}
               {activeTab === 'not-found' ? (
@@ -254,6 +280,7 @@ export default function App() {
                     {activeTab === 'sum' && <TimeSumCalculator onSelectTab={setActiveTab} />}
                     {activeTab === 'holerite' && <HoleriteCalculator onSelectTab={setActiveTab} />}
                     {activeTab === 'rescisao' && <RescisaoCalculator onSelectTab={setActiveTab} />}
+                    {activeTab === 'fgts' && <FGTSCalculator />}
                     {activeTab === 'rate' && <HourlyRateCalculator onSelectTab={setActiveTab} />}
                     {activeTab === 'overtime' && <OvertimeCalculator onSelectTab={setActiveTab} />}
                     {activeTab === 'night' && <NightHoursCalculator onSelectTab={setActiveTab} />}
@@ -265,12 +292,18 @@ export default function App() {
                     {activeTab === 'insalubridade' && <InsalubridadePericulosidadeCalculator onSelectTab={setActiveTab} />}
                     {activeTab === 'cltpj' && <CltVsPjCalculator onSelectTab={setActiveTab} />}
                     {activeTab === 'excel' && <ExcelDownloadSection />}
+                    {activeTab === 'folha' && <FolhaDePontoCalculator />}
+                    {['inss','irrf','vale','liquido'].includes(activeTab) && <FiscalTools key={activeTab} mode={activeTab as 'inss'|'irrf'|'vale'|'liquido'} />}
+                    {activeTab === 'projetos' && <ProjectTimesheet />}
+                    {activeTab === 'escalas' && <ShiftCalendar />}
+                    {activeTab === 'laborhub' && <LaborHub />}
                     {activeTab === 'blog' && <BlogSection onSelectCalculator={setActiveTab} />}
                   </Suspense></CalculatorErrorBoundary>
                 </div>
               )}
 
-              {HOURS_CONTENT[activeTab] ? <HoursToolContent tab={activeTab} /> : <CalculationReference activeTab={activeTab} />}
+              {WORKWEEK_TABS.includes(activeTab) && <WorkweekTransition />}
+               {HOURS_CONTENT[activeTab] ? <HoursToolContent tab={activeTab} /> : <CalculationReference activeTab={activeTab} />}
               {/* SEO Structured Content */}
               <div className="no-print"><CalculatorErrorBoundary key={`guide-${activeTab}`} message="Não foi possível carregar o guia. Tente novamente."><Suspense fallback={null}>{!HOURS_CONTENT[activeTab] && <SEOContent activeTab={activeTab} onSelectTab={setActiveTab} />}</Suspense></CalculatorErrorBoundary></div>
 
@@ -313,7 +346,7 @@ export default function App() {
                 <ul className="text-xs text-neutral-600 dark:text-neutral-300 space-y-3">
                   <li className="flex items-start gap-2">
                     <CheckCircle className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
-                    <span><strong>Jornada Limite:</strong> Máximo de 8 horas por dia e 44 horas semanais.</span>
+                    <span><strong>Jornada Limite:</strong> Confira a data da jornada, o limite geral vigente e as regras do contrato.</span>
                   </li>
                   <li className="flex items-start gap-2">
                     <CheckCircle className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
@@ -325,7 +358,7 @@ export default function App() {
                   </li>
                   <li className="flex items-start gap-2">
                     <CheckCircle className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
-                    <span><strong>Divisor Padrão:</strong> 220 para jornada de 44h/semana e 200 para jornada de 40h/semana.</span>
+                    <span><strong>Divisor Padrão:</strong> Informe o divisor aplicável à jornada e à competência; 220, 210 e 200 são referências de regimes distintos.</span>
                   </li>
                   <li className="flex items-start gap-2">
                     <CheckCircle className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />

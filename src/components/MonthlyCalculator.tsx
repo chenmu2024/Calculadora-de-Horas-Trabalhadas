@@ -125,7 +125,7 @@ Calculado em calculadoradehorastrabalhadas.org`;
         <div>
           <h2 className="text-2xl font-bold text-neutral-900 dark:text-neutral-100">Calculadora de Horas Trabalhadas Mensal</h2>
           <p className="text-neutral-600 dark:text-neutral-400 text-sm mt-1">
-            Simule a jornada mensal, valor da hora (divisor 220h/200h CLT), DSR e reflexo de horas extras 50%, 100% e adicional noturno.
+            Simule a jornada mensal, valor da hora (divisor contratual 220h/210h/200h), DSR e reflexo de horas extras 50%, 100% e adicional noturno.
           </p>
         </div>
 
@@ -176,7 +176,8 @@ Calculado em calculadoradehorastrabalhadas.org`;
                 onChange={(e) => setDivisorCLT(e.target.value)}
                 className="w-full bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 rounded-lg p-2.5 text-sm font-semibold outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer"
               >
-                <option value="220">220 Horas (44h Semanais - Padrão CLT)</option>
+                <option value="220">220 Horas (44h Semanais — quando aplicável)</option>
+                 <option value="210">210 Horas (42h Semanais — quando aplicável)</option>
                 <option value="200">200 Horas (40h Semanais)</option>
                 <option value="180">180 Horas (36h Semanais / Escalas)</option>
                 <option value="150">150 Horas (30h Semanais)</option>

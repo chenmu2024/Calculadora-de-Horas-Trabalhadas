@@ -14,25 +14,25 @@ export const PAGE_META: Record<string, { title: string; description: string; can
   decimal: { title: "Horas Decimais: Converter Horas em Decimal", description: "Converta horas decimais nos dois sentidos: HH:MM para decimal e decimal para horas.", canonical: 'https://calculadoradehorastrabalhadas.org/horas-decimais' },
   business: { title: "Calculadora de Dias Úteis", description: "Use o contador de dias uteis entre duas datas, com opções de finais de semana e feriados.", canonical: 'https://calculadoradehorastrabalhadas.org/calculadora-de-dias-uteis' },
   service: { title: "Calculadora de Tempo de Serviço", description: "Calcule o intervalo entre datas em anos, meses e dias, com o total de dias corridos.", canonical: 'https://calculadoradehorastrabalhadas.org/tempo-de-servico' },
-  minutes: { title: "Calculadora de Horas e Minutos", description: "Some e subtraia durações com segundos opcionais. Veja total de minutos e horas decimais.", canonical: 'https://calculadoradehorastrabalhadas.org/horas-e-minutos' },
+  minutes: { title: "Calculadora de Horas e Minutos – Somador de Minutos", description: "Some e subtraia durações com segundos opcionais. Veja o total em minutos, HH:MM e horas decimais.", canonical: 'https://calculadoradehorastrabalhadas.org/horas-e-minutos' },
   daily: {
-    title: 'Calculadora de Horas | Calculadora de Horas Trabalhadas',
+    title: 'Calculadora de Horas Trabalhadas Online',
     description: 'Calculadora de horas para calcular horas trabalhadas com entrada, intervalo e saída. Veja horas em decimal, saldo da jornada e hora extra.',
     canonical: 'https://calculadoradehorastrabalhadas.org/'
   },
   timesheet: {
-    title: 'Cartão de Ponto Semanal e Apuração de Horas CLT',
-    description: 'Calcule o cartão de ponto da semana completa. Apuração automática de horas normais, banco de horas e saldo de horas extras para escala de 44h.',
+    title: 'Calculadora de Horas Trabalhadas Semanal',
+    description: 'Calcule as horas trabalhadas na semana com entrada, saída e intervalos. Compare o total com sua jornada contratual e exporte o relatório de ponto.',
     canonical: 'https://calculadoradehorastrabalhadas.org/calculadora-semanal'
   },
   monthly: {
     title: 'Calculadora de Horas Trabalhadas Mensal - CLT',
-    description: 'Calcule o total de horas trabalhadas no mês inteiro. Simulação completa com divisor 220, saldo de horas e total a receber.',
+    description: 'Calcule o total de horas trabalhadas no mês inteiro. Simulação com divisor contratual informado, saldo de horas e total a receber.',
     canonical: 'https://calculadoradehorastrabalhadas.org/calculadora-mensal'
   },
   escala12x36: {
     title: 'Calculadora de Escala 12x36 CLT - Plantões, Noturno e Feriados',
-    description: 'Calcule horas trabalhadas na escala 12x36, adicional noturno urbano com prorrogação (Súmula 60 TST), feriados em dobro e salário bruto.',
+    description: 'Estime horas trabalhadas, remuneração e adicional noturno na escala 12x36 conforme as premissas e o acordo informados.',
     canonical: 'https://calculadoradehorastrabalhadas.org/escala-12x36'
   },
   faltas: {
@@ -42,7 +42,7 @@ export const PAGE_META: Record<string, { title: string; description: string; can
   },
   ferias: {
     title: 'Calculadora de Férias 2026: Calcule Férias + 1/3',
-    description: 'Calcule férias integrais ou proporcionais com 1/3, médias, faltas injustificadas e abono pecuniário. Resultado bruto detalhado, fórmulas e regras oficiais.',
+    description: 'Calcule férias integrais ou proporcionais com 1/3, médias, faltas injustificadas e abono pecuniário. Resultado bruto detalhado e estimativa líquida opcional de 2026.',
     canonical: 'https://calculadoradehorastrabalhadas.org/calculadora-de-ferias'
   },
   decimo: {
@@ -71,20 +71,21 @@ export const PAGE_META: Record<string, { title: string; description: string; can
     canonical: 'https://calculadoradehorastrabalhadas.org/banco-de-horas'
   },
   sum: {
-    title: 'Somador de Horas Online Grátis - Somar Minutos',
-    description: 'Ferramenta rápida para somar e subtrair horas e minutos. Ideal para conferir cartões de ponto, atestados e relatórios de ponto.',
+    title: 'Somador de Horas Online – Some Várias Durações',
+    description: 'Some várias durações em uma lista para conferir jornadas, atividades e relatórios de ponto. Calcule o total acumulado de horas.',
     canonical: 'https://calculadoradehorastrabalhadas.org/somador-de-horas'
   },
   holerite: {
-    title: 'Simulador de Holerite e Salário Líquido CLT',
-    description: 'Simule o seu holerite completo com cálculo de salário líquido, descontos de INSS, IRRF, vale transporte e horas extras com adicionais.',
+    title: 'Simulador de Holerite Completo – Rubricas e Descontos CLT',
+    description: 'Monte um holerite detalhado com proventos, adicionais, descontos, benefícios e memória de cálculo por rubrica.',
     canonical: 'https://calculadoradehorastrabalhadas.org/simulador-de-holerite'
   },
   rescisao: {
     title: 'Calculadora de Rescisão Trabalhista 2026: Calcule sua Rescisão',
-    description: 'Use a calculadora de rescisão trabalhista para calcular saldo de salário, aviso prévio, 13º e férias. Estimativa bruta detalhada, com FGTS separado.',
+    description: 'Use a calculadora de rescisão trabalhista para calcular saldo de salário, aviso prévio, 13º e férias. Verbas detalhadas, FGTS separado e estimativa líquida opcional de 2026.',
     canonical: 'https://calculadoradehorastrabalhadas.org/calculadora-de-rescisao'
   },
+  fgts: { title: 'Calculadora de FGTS – Depósitos e Multa Rescisória', description: 'Calcule depósitos do FGTS por salário e mês, inclua 13º e estime a multa sobre a base rescisória oficial. Simulação gratuita no navegador.', canonical: 'https://calculadoradehorastrabalhadas.org/calculadora-fgts' },
   rate: {
     title: 'Calculadora de Valor da Hora Trabalhada - CLT',
     description: 'Descubra exatamente quanto vale a sua hora de trabalho. Cálculo do valor da hora com base no salário bruto e divisor oficial CLT.',
@@ -105,6 +106,14 @@ export const PAGE_META: Record<string, { title: string; description: string; can
     description: 'Modelos de planilhas prontas para controle de ponto diário, semanal e mensal em Excel com fórmulas automáticas de saldo e horas extras.',
     canonical: 'https://calculadoradehorastrabalhadas.org/planilha-excel-ponto'
   },
+  folha: { title: 'Folha de Ponto Online Grátis – Gerador Mensal', description: 'Monte sua folha de ponto mensal com quatro marcações, metas diárias, saldo de horas, exportação Excel e CSV e impressão. Sem cadastro.', canonical: 'https://calculadoradehorastrabalhadas.org/folha-de-ponto' },
+  inss: { title: "Calculadora de INSS 2026 – Desconto por Faixa", description: "Calcule o INSS mensal de 2026 com alíquotas progressivas, teto e memória por faixa.", canonical: 'https://calculadoradehorastrabalhadas.org/calculadora-inss' },
+  irrf: { title: "Calculadora de IRRF 2026 – Imposto de Renda Retido", description: "Simule o IRRF mensal de 2026 com dependentes, INSS, deduções e redução do imposto.", canonical: 'https://calculadoradehorastrabalhadas.org/calculadora-irrf' },
+  vale: { title: "Calculadora de Vale-Transporte – Desconto e Custo Mensal", description: "Calcule custo mensal de transporte, desconto do trabalhador e participação do empregador.", canonical: 'https://calculadoradehorastrabalhadas.org/calculadora-vale-transporte' },
+  liquido: { title: "Calculadora de Salário Líquido 2026 – INSS e IRRF", description: "Calcule rapidamente o salário líquido mensal de 2026 após INSS, IRRF e outros descontos informados.", canonical: 'https://calculadoradehorastrabalhadas.org/calculadora-salario-liquido' },
+  projetos: { title: 'Timesheet Online Grátis – Controle de Horas por Projeto', description: 'Registre horas por projeto, cliente e tarefa, calcule valores faturáveis, filtre por período e exporte relatórios CSV. Sem cadastro.', canonical: 'https://calculadoradehorastrabalhadas.org/timesheet-projetos' },
+  escalas: { title: 'Simulador de Escala de Trabalho – 5x2, 6x1 e 12x36', description: 'Gere um calendário mensal de trabalho e folgas com ciclos 5x2, 6x1, 12x36 ou personalizados. Exporte CSV ou calendário ICS.', canonical: 'https://calculadoradehorastrabalhadas.org/simulador-de-escala' },
+  laborhub: { title: "Calculadoras Trabalhistas Online Grátis – CLT", description: "Escolha calculadoras de rescisão, férias, FGTS, seguro-desemprego, salário líquido, INSS e folha de ponto.", canonical: 'https://calculadoradehorastrabalhadas.org/calculadoras-trabalhistas' },
   blog: {
     title: 'Guia Completo da CLT e Horas Trabalhadas 2026',
     description: 'Aprenda tudo sobre regras de ponto, tolerância de 10 minutos, intervalo intrajornada, adicional noturno e divisor 220 da CLT.',

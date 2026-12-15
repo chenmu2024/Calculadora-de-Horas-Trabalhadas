@@ -1,5 +1,5 @@
 import { calculateDuration, isValidTime, timeToMinutes } from './time';
-interface Row { date: string; start: string; end: string; lunchStart?: string; lunchEnd?: string; breakTime?: string; totalHours: string; overtimePct?: number; restDay?: boolean }
+interface Row { date: string; start: string; end: string; lunchStart?: string; lunchEnd?: string; breakTime?: string; totalHours: string; overtimePct?: number; restDay?: boolean; targetMinutes?: number }
 const xml = (value: string) => value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 /** Small uncompressed ZIP writer; XLSX uses the standard Open XML package. */
 export function buildWorkbook(entries: Row[], hourlyRate = 25, nightTemplate = false, overtimeTemplate = false, extendNight = false): Uint8Array {
@@ -8,7 +8,7 @@ export function buildWorkbook(entries: Row[], hourlyRate = 25, nightTemplate = f
   const number = (ref: string, value: number, style = 0) => `<c r="${ref}" s="${style}"><v>${value}</v></c>`;
   const formula = (ref: string, value: string, cached: number, style = 0) => `<c r="${ref}" s="${style}"><f>${xml(value)}</f><v>${cached}</v></c>`;
   const headers = ['Dia / Descrição', 'Entrada', 'Saída Almoço', 'Retorno Almoço', 'Saída Final', 'Pausa', 'Total Horas', 'Horas Extras', 'Saldo (horas decimais)', 'Valor (R$)'];
-  let sheet = `<row r="1">${headers.map((value, i) => text(`${String.fromCharCode(65 + i)}1`, value)).join('')}${text('L1', 'Taxa horária (R$)')}${text('M1', 'Meta em horas reais')}${text('N1', 'Adicional noturno (%)')}${text('K1', 'Horas noturnas fictas')}${text('O1', 'Prorrogação confirmada (1/0)')}${text('P1', 'Adicional HE (0.5 / 1)')}${text('Q1', 'Dia de descanso (1/0)')}${text('R1', 'HE noturnas fictas')}</row>`;
+  let sheet = `<row r="1">${headers.map((value, i) => text(`${String.fromCharCode(65 + i)}1`, value)).join('')}${text('L1', 'Taxa horária (R$)')}${text('M1', 'Meta em horas reais')}${text('N1', 'Adicional noturno (%)')}${text('K1', 'Horas noturnas fictas')}${text('O1', 'Prorrogação confirmada (1/0)')}${text('P1', 'Adicional HE (0.5 / 1)')}${text('Q1', 'Dia de descanso (1/0)')}${text('R1', 'HE noturnas fictas')}${text('S1', 'Meta diária individual')}</row>`;
   const totals = { G: 0, H: 0, I: 0, J: 0, K: 0, R: 0 };
   entries.forEach((entry, i) => {
     const row = i + 2;
@@ -21,11 +21,15 @@ export function buildWorkbook(entries: Row[], hourlyRate = 25, nightTemplate = f
     for (const [col, value] of [['B', entry.start], ['C', entry.lunchStart], ['D', entry.lunchEnd], ['E', entry.end]]) cells += isValidTime(value ?? '') ? number(`${col}${row}`, timeToMinutes(value!) / 1440, 1) : text(`${col}${row}`, value ?? '');
     cells += isValidTime(entry.lunchStart ?? '') && isValidTime(entry.lunchEnd ?? '') ? formula(`F${row}`, `MOD(D${row}-C${row}+1,1)`, rest / 1440, 1) : number(`F${row}`, rest / 1440, 1);
     cells += formula(`G${row}`, `IF(AND(ISNUMBER(B${row}),ISNUMBER(E${row})),MAX(0,MOD(E${row}-B${row}+1,1)-F${row}),0)`, total / 1440, 1);
-    const overtime = entry.restDay ? total : Math.max(0, total - 480);
+    const target = entry.targetMinutes ?? 480;
+    if (!Number.isInteger(target) || target < 0 || target >= 1440) throw new Error('Meta diária inválida.');
+    const targetRef = entry.targetMinutes === undefined ? '$M$2' : 'S' + row;
+    if (entry.targetMinutes !== undefined) cells += number('S' + row, target / 1440, 1);
+    const overtime = entry.restDay ? total : Math.max(0, total - target);
     const pct = overtimeTemplate ? entry.overtimePct ?? 0.5 : 0;
-    cells += formula(`H${row}`, `IF(Q${row}=1,G${row},MAX(0,G${row}-$M$2))`, overtime / 1440, 1);
+    cells += formula(`H${row}`, `IF(Q${row}=1,G${row},MAX(0,G${row}-${targetRef}))`, overtime / 1440, 1);
     cells += number(`P${row}`, pct, 2) + number(`Q${row}`, entry.restDay ? 1 : 0);
-    cells += formula(`I${row}`, `IF(AND(ISNUMBER(B${row}),ISNUMBER(E${row})),(G${row}-IF(Q${row}=1,0,$M$2))*24,0)`, valid ? (total - (entry.restDay ? 0 : 480)) / 60 : 0, 2);
+    cells += formula(`I${row}`, `IF(AND(ISNUMBER(B${row}),ISNUMBER(E${row})),(G${row}-IF(Q${row}=1,0,${targetRef}))*24,0)`, valid ? (total - (entry.restDay ? 0 : target)) / 60 : 0, 2);
     // Absolute day fractions keep both night windows and lunch correct across midnight.
     const endAt = `B${row}+MOD(E${row}-B${row}+1,1)`;
     const lunchAt = `B${row}+MOD(C${row}-B${row}+1,1)`;
@@ -40,15 +44,15 @@ export function buildWorkbook(entries: Row[], hourlyRate = 25, nightTemplate = f
     const nightHours = valid && (hasLunch || rest === 0) ? segments.reduce((sum, [from, to]) => sum + nightMinutes(from, to), 0) / 52.5 : 0;
     const nightFormula = `IF(AND(ISNUMBER(B${row}),ISNUMBER(E${row})),IF(AND(ISNUMBER(C${row}),ISNUMBER(D${row})),(${overlap(`B${row}`, lunchAt)}+${overlap(returnAt, endAt)})*1440/52.5,IF(F${row}=0,(${overlap(`B${row}`, endAt)})*1440/52.5,0)),0)`;
     cells += formula(`K${row}`, nightFormula, nightHours, 2);
-    const threshold = `IF(Q${row}=1,B${row},B${row}+$M$2+IF(AND(ISNUMBER(C${row}),ISNUMBER(D${row}),$M$2>=MOD(C${row}-B${row}+1,1)),F${row},0))`;
+    const threshold = `IF(Q${row}=1,B${row},B${row}+${targetRef}+IF(AND(ISNUMBER(C${row}),ISNUMBER(D${row}),${targetRef}>=MOD(C${row}-B${row}+1,1)),F${row},0))`;
     const otNightFormula = `IF(AND(ISNUMBER(B${row}),ISNUMBER(E${row})),IF(AND(ISNUMBER(C${row}),ISNUMBER(D${row})),(${overlap(`MAX(B${row},${threshold})`, lunchAt)}+${overlap(`MAX(${returnAt},${threshold})`, endAt)})*1440/52.5,IF(F${row}=0,(${overlap(`MAX(B${row},${threshold})`, endAt)})*1440/52.5,0)),0)`;
-    const otStart = startMin + (entry.restDay ? 0 : 480 + (hasLunch && lunchMin - startMin <= 480 ? rest : 0));
+    const otStart = startMin + (entry.restDay ? 0 : target + (hasLunch && lunchMin - startMin <= target ? rest : 0));
     const otNight = valid && (hasLunch || rest === 0) ? segments.reduce((sum, [from, to]) => sum + nightMinutes(Math.max(from, otStart), to), 0) / 52.5 : 0;
     cells += formula(`R${row}`, otNightFormula, otNight, 2);
     const amount = total / 60 * hourlyRate + overtime / 60 * hourlyRate * pct + (nightTemplate ? (nightHours + otNight * pct) * hourlyRate * (1.2 - 52.5 / 60) : 0);
     cells += formula(`J${row}`, `G${row}*24*$L$2+H${row}*24*$L$2*P${row}+IF($N$2>0,(K${row}+R${row}*P${row})*$L$2*(1+$N$2-52.5/60),0)`, amount, 2);
     if (i === 0) cells += number('L2', hourlyRate, 2) + number('M2', 480 / 1440, 1) + number('N2', nightTemplate ? 0.2 : 0, 2) + number('O2', extendNight ? 1 : 0);
-    totals.G += total / 1440; totals.H += overtime / 1440; totals.I += valid ? (total - (entry.restDay ? 0 : 480)) / 60 : 0; totals.J += amount; totals.K += nightHours; totals.R += otNight;
+    totals.G += total / 1440; totals.H += overtime / 1440; totals.I += valid ? (total - (entry.restDay ? 0 : target)) / 60 : 0; totals.J += amount; totals.K += nightHours; totals.R += otNight;
     sheet += `<row r="${row}">${cells}</row>`;
   });
   const last = entries.length + 2;
@@ -59,7 +63,7 @@ export function buildWorkbook(entries: Row[], hourlyRate = 25, nightTemplate = f
     'xl/workbook.xml': '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Ponto" sheetId="1" r:id="rId1"/></sheets><calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>',
     'xl/_rels/workbook.xml.rels': '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>',
     'xl/styles.xml': '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="[h]:mm"/></numFmts><fonts count="1"><font><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" applyNumberFormat="1"/><xf numFmtId="2" fontId="0" fillId="0" borderId="0" applyNumberFormat="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>',
-    'xl/worksheets/sheet1.xml': `<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cols><col min="1" max="1" width="32" customWidth="1"/><col min="2" max="18" width="18" customWidth="1"/></cols><sheetData>${sheet}</sheetData></worksheet>`
+    'xl/worksheets/sheet1.xml': `<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cols><col min="1" max="1" width="32" customWidth="1"/><col min="2" max="19" width="18" customWidth="1"/></cols><sheetData>${sheet}</sheetData></worksheet>`
   };
   const encoder = new TextEncoder();
   const parts: Uint8Array[] = [];

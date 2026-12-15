@@ -213,7 +213,7 @@ export default function TimesheetCalculator({ onSelectTab }: TimesheetCalculator
 
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
         <div>
-          <h2 className="text-2xl font-bold text-neutral-900 dark:text-white">Calculadora de Horas Trabalhadas Semanal (CLT 44h)</h2>
+          <h2 className="text-2xl font-bold text-neutral-900 dark:text-white">Calculadora de Horas Trabalhadas Semanal</h2>
           <p className="text-neutral-600 dark:text-neutral-400 text-sm mt-1">Preencha sua folha de ponto semanal, compare com a carga horária e baixe o relatório.</p>
         </div>
 
@@ -244,12 +244,12 @@ export default function TimesheetCalculator({ onSelectTab }: TimesheetCalculator
           <span className="font-medium text-neutral-700 dark:text-neutral-300 flex items-center gap-1.5">
             <Clock className="w-4 h-4 text-blue-600 dark:text-blue-400" /> Carga Horária Semanal Contratual:
           </span>
-          <div className="flex items-center gap-2">
-            {['44:00', '40:00', '36:00'].map((target) => (
+          <div className="flex flex-wrap items-center gap-2 min-w-0 w-full">
+            {['44:00', '42:00', '40:00', '36:00'].map((target) => (
               <button
                 key={target}
                 onClick={() => setWeeklyTarget(target)}
-                className={`px-3 py-1 rounded-lg border text-xs font-semibold transition-all cursor-pointer ${
+                className={`px-3 py-1 rounded-lg border text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
                   weeklyTarget === target
                     ? 'bg-blue-600 border-blue-600 text-white shadow-xs'
                     : 'bg-white dark:bg-neutral-800 border-neutral-300 dark:border-neutral-700 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-700'
