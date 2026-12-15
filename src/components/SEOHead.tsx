@@ -42,7 +42,7 @@ export const PAGE_META: Record<string, { title: string; description: string; can
   },
   ferias: {
     title: 'Calculadora de Férias 2026: Calcule Férias + 1/3',
-    description: 'Calcule férias integrais ou proporcionais com 1/3, médias, faltas injustificadas e abono pecuniário. Resultado bruto detalhado, fórmulas e regras oficiais.',
+    description: 'Calcule férias integrais ou proporcionais com 1/3, médias, faltas injustificadas e abono pecuniário. Resultado bruto detalhado e estimativa líquida opcional de 2026.',
     canonical: 'https://calculadoradehorastrabalhadas.org/calculadora-de-ferias'
   },
   decimo: {
@@ -82,7 +82,7 @@ export const PAGE_META: Record<string, { title: string; description: string; can
   },
   rescisao: {
     title: 'Calculadora de Rescisão Trabalhista 2026: Calcule sua Rescisão',
-    description: 'Use a calculadora de rescisão trabalhista para calcular saldo de salário, aviso prévio, 13º e férias. Estimativa bruta detalhada, com FGTS separado.',
+    description: 'Use a calculadora de rescisão trabalhista para calcular saldo de salário, aviso prévio, 13º e férias. Verbas detalhadas, FGTS separado e estimativa líquida opcional de 2026.',
     canonical: 'https://calculadoradehorastrabalhadas.org/calculadora-de-rescisao'
   },
   fgts: { title: 'Calculadora de FGTS – Depósitos e Multa Rescisória', description: 'Calcule depósitos do FGTS por salário e mês, inclua 13º e estime a multa sobre a base rescisória oficial. Simulação gratuita no navegador.', canonical: 'https://calculadoradehorastrabalhadas.org/calculadora-fgts' },

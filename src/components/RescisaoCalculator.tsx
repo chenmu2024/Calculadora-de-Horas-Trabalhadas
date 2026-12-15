@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { Copy, Check, Printer, AlertTriangle, Briefcase, Sparkles } from 'lucide-react';
 import InternalLinkCTA from './InternalLinkCTA';
 import LaborBreakdown, { formatLaborBRL as formatBRL, type LaborRow } from './LaborBreakdown';
+import LaborNetEstimate from './LaborNetEstimate';
 import { calculateRescisao, type TerminationType, type NoticeType } from '../lib/calculations/rescisao';
 import { LABOR_REVIEWED } from '../lib/legal-rules/2026';
 
@@ -124,7 +125,7 @@ export default function RescisaoCalculator({ onSelectTab }: RescisaoCalculatorPr
             Simulação da rescisão trabalhista
           </h2>
           <p className="text-xs sm:text-sm text-neutral-600 dark:text-neutral-400 mt-1">
-            Confira as verbas por modalidade. FGTS é exibido separadamente; INSS e IRRF não são estimados.
+            Confira as verbas por modalidade. FGTS é exibido separadamente. Confira a estimativa de INSS e IRRF abaixo das verbas.
           </p>
         </div>
 
@@ -395,6 +396,7 @@ export default function RescisaoCalculator({ onSelectTab }: RescisaoCalculatorPr
           </div>
           <div className="p-4 sm:p-6"><LaborBreakdown rows={rows} /><p className="text-sm mt-4">Quer conferir esse valor? Use a <a className="text-blue-600 underline" href="/calculadora-de-ferias">Calculadora de Férias</a>.</p></div>
         </div>
+        <LaborNetEstimate mode="termination" gross={result.total} salary={result.salaryBalance} thirteenth={result.thirteenth} notice={result.notice} credits={result.credits} multiYear={!!result.projection && Object.keys(result.projection.byYear).length>1}/>
         {result.total < 0 && <p role="note" className="text-sm text-amber-800 dark:text-amber-300">Os abatimentos superam as verbas estimadas. Não significa dívida automática: o art. 477, § 5º limita compensações; confirme o termo com o RH.</p>}
         <section className="bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 rounded-2xl p-5 space-y-3" aria-label="FGTS separado das verbas rescisórias">
           <h3 className="font-bold">FGTS — estimativa separada</h3>
