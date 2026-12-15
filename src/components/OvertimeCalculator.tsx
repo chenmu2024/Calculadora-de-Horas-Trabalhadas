@@ -251,6 +251,7 @@ Calculado em calculadoradehorastrabalhadas.org`;
             <span className="text-[10px] text-neutral-400 self-center">Padrão:</span>
             {[
               { label: '44h (220h/mês)', val: '44' },
+              { label: '42h (210h/mês)', val: '42' },
               { label: '40h (200h/mês)', val: '40' },
               { label: '36h (180h/mês)', val: '36' },
             ].map((preset) => (

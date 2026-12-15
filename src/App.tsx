@@ -65,6 +65,8 @@ import { useDarkMode } from './hooks/useDarkMode';
 const initialCalculatorHTML = typeof document === 'undefined' ? '' : document.getElementById('prerender-calculator')?.innerHTML ?? '';
 const initialTab = getTabFromLocation();
 
+import WorkweekTransition, { WORKWEEK_TABS } from './components/WorkweekTransition';
+
 export const PAGE_SUBTITLES: Record<string, string> = {
   daily: 'Use a calculadora de horas para calcular horas trabalhadas, intervalo, saldo da jornada e hora extra.',
   counter: "Calcule o tempo entre dois horários, inclusive ao cruzar a meia-noite. Veja HH:MM e decimal.",
@@ -73,7 +75,7 @@ export const PAGE_SUBTITLES: Record<string, string> = {
   service: "Calcule o intervalo entre datas em anos, meses e dias, com o total de dias corridos.",
   minutes: "Some e subtraia durações com segundos opcionais. Veja total de minutos e horas decimais.",
   timesheet: 'Calcule o cartão de ponto da semana completa. Apuração automática de horas normais, banco de horas e saldo de horas extras.',
-  monthly: 'Calcule o total de horas trabalhadas no mês inteiro com simulação completa do divisor 220, saldo de horas e total a receber.',
+  monthly: 'Calcule o total de horas trabalhadas no mês inteiro com divisor contratual informado, saldo de horas e total a receber.',
   banco: 'Descubra se você tem horas a compensar ou a receber como hora extra conforme a convenção CLT.',
   sum: 'Ferramenta rápida para somar e subtrair horas e minutos. Ideal para conferir cartões de ponto, atestados e relatórios de ponto.',
   holerite: 'Simule o seu holerite completo com cálculo de salário líquido, descontos de INSS, IRRF, vale transporte e adicionais.',
@@ -112,11 +114,11 @@ export const PAGE_H1_TITLES: Record<string, string> = {
   business: "Calculadora de Dias Úteis",
   service: "Calculadora de Tempo de Serviço",
   minutes: "Calculadora de Horas e Minutos",
-  timesheet: 'Calculadora de Horas Trabalhadas Semanal (CLT 44h)',
+  timesheet: 'Calculadora de Horas Trabalhadas Semanal',
   monthly: 'Calculadora de Horas Trabalhadas Mensal',
   banco: 'Calculadora de Banco de Horas (Saldo Positivo e Negativo)',
   sum: 'Somador e Subtraidor de Horas Online',
-  holerite: 'Simulador de Holerite e Salário Líquido (CLT)',
+  holerite: 'Simulador de Holerite Completo (CLT)',
   rescisao: 'Calculadora de Rescisão Trabalhista',
   fgts: 'Calculadora de FGTS',
   rate: 'Calculadora de Valor da Hora de Trabalho',
@@ -300,7 +302,8 @@ export default function App() {
                 </div>
               )}
 
-              {HOURS_CONTENT[activeTab] ? <HoursToolContent tab={activeTab} /> : <CalculationReference activeTab={activeTab} />}
+              {WORKWEEK_TABS.includes(activeTab) && <WorkweekTransition />}
+               {HOURS_CONTENT[activeTab] ? <HoursToolContent tab={activeTab} /> : <CalculationReference activeTab={activeTab} />}
               {/* SEO Structured Content */}
               <div className="no-print"><CalculatorErrorBoundary key={`guide-${activeTab}`} message="Não foi possível carregar o guia. Tente novamente."><Suspense fallback={null}>{!HOURS_CONTENT[activeTab] && <SEOContent activeTab={activeTab} onSelectTab={setActiveTab} />}</Suspense></CalculatorErrorBoundary></div>
 
@@ -343,7 +346,7 @@ export default function App() {
                 <ul className="text-xs text-neutral-600 dark:text-neutral-300 space-y-3">
                   <li className="flex items-start gap-2">
                     <CheckCircle className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
-                    <span><strong>Jornada Limite:</strong> Máximo de 8 horas por dia e 44 horas semanais.</span>
+                    <span><strong>Jornada Limite:</strong> Confira a data da jornada, o limite geral vigente e as regras do contrato.</span>
                   </li>
                   <li className="flex items-start gap-2">
                     <CheckCircle className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
@@ -355,7 +358,7 @@ export default function App() {
                   </li>
                   <li className="flex items-start gap-2">
                     <CheckCircle className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
-                    <span><strong>Divisor Padrão:</strong> 220 para jornada de 44h/semana e 200 para jornada de 40h/semana.</span>
+                    <span><strong>Divisor Padrão:</strong> Informe o divisor aplicável à jornada e à competência; 220, 210 e 200 são referências de regimes distintos.</span>
                   </li>
                   <li className="flex items-start gap-2">
                     <CheckCircle className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />

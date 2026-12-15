@@ -1,5 +1,6 @@
 import { copyText as writeClipboard } from '../utils/browser';
-import { Calculator, Clock, Calendar, DollarSign, Moon, Sun, BookOpen, FileSpreadsheet, Menu, X, Scale, ArrowRightLeft, FileText, Users, Mail, Share2, Check, Briefcase, History, Palmtree, AlertTriangle, ShieldCheck, Gift, ShieldAlert, Biohazard } from 'lucide-react';
+import { Calculator, Moon, Sun, Menu, X, Share2, Check, History } from 'lucide-react';
+import { TOOL_GROUPS } from '../utils/toolNavigation';
 import { useState } from 'react';
 import { getHrefForTab } from '../utils/routes';
 
@@ -15,39 +16,6 @@ export default function Header({ activeTab, setActiveTab, isDark, toggleDark, on
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [copiedShare, setCopiedShare] = useState(false);
 
-  const laborItems = [
-    { id: 'daily', label: 'Diária', icon: Clock },
-    { id: 'timesheet', label: 'Semanal', icon: Calendar },
-    { id: 'monthly', label: 'Mensal', icon: Calculator },
-    { id: 'overtime', label: 'Hora Extra', icon: Clock },
-    { id: 'night', label: 'Noturno', icon: Moon },
-    { id: 'escala12x36', label: '12x36', icon: ShieldCheck },
-    { id: 'faltas', label: 'Faltas/DSR', icon: AlertTriangle },
-    { id: 'ferias', label: 'Férias', icon: Palmtree },
-    { id: 'decimo', label: '13º Salário', icon: Gift },
-    { id: 'seguro', label: 'Seguro-Desemp.', icon: ShieldAlert },
-    { id: 'insalubridade', label: 'Insalubridade', icon: Biohazard },
-    { id: 'cltpj', label: 'CLT x PJ', icon: ArrowRightLeft },
-    { id: 'holerite', label: 'Holerite', icon: FileText },
-    { id: 'rescisao', label: 'Rescisão', icon: Briefcase },
-    { id: 'fgts', label: 'FGTS', icon: DollarSign },
-    { id: 'rate', label: 'Valor Hora', icon: DollarSign },
-    { id: 'banco', label: 'Banco', icon: Scale },
-    { id: 'excel', label: 'Planilha', icon: FileSpreadsheet },
-    { id: 'folha', label: 'Folha de Ponto', icon: Calendar },
-    { id: 'inss', label: 'INSS', icon: ShieldCheck },
-    { id: 'irrf', label: 'IRRF', icon: DollarSign },
-    { id: 'vale', label: 'Vale-Transporte', icon: Calendar },
-    { id: 'liquido', label: 'Salário Líquido', icon: DollarSign },
-    { id: 'projetos', label: 'Timesheet', icon: Clock },
-    { id: 'escalas', label: 'Escalas', icon: Calendar },
-    { id: 'laborhub', label: 'Cálculos Trabalhistas', icon: BookOpen },
-    { id: 'blog', label: 'Guia CLT', icon: BookOpen },
-  ];
-
-  const navItems = [
-    {id:'daily',label:'Horas Trabalhadas',icon:Clock}, {id:'counter',label:'Contador de Horas',icon:Clock}, {id:'overtime',label:'Horas Extras',icon:Clock}, {id:'banco',label:'Banco de Horas',icon:Scale}, {id:'sum',label:'Somar Horas',icon:Calculator},
-  ];
   const handleSelect = (id: string) => {
     setActiveTab(id);
     setMobileMenuOpen(false);
@@ -99,34 +67,6 @@ export default function Header({ activeTab, setActiveTab, isDark, toggleDark, on
           </div>
         </a>
 
-        {/* Desktop Nav - Horizontal Scroll on medium screens, flex on large */}
-        <nav className="hidden items-center gap-0.5 text-xs font-semibold text-neutral-600 dark:text-neutral-300">
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            const isActive = activeTab === item.id;
-            const href = getHrefForTab(item.id);
-            return (
-              <a
-                key={item.id}
-                href={href}
-                onClick={(e) => {
-                  e.preventDefault();
-                  handleSelect(item.id);
-                }}
-                title={`Calculadora ${item.label}`}
-                className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg transition-all ${
-                  isActive
-                    ? 'bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 font-bold'
-                    : 'hover:bg-neutral-100 dark:hover:bg-neutral-800 hover:text-neutral-900 dark:hover:text-white'
-                }`}
-              >
-                <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-blue-600 dark:text-blue-400' : 'text-neutral-400 dark:text-neutral-500'}`} aria-hidden="true" />
-                {item.label}
-              </a>
-            );
-          })}
-        </nav>
-
         {/* Action Controls */}
         <div className="flex items-center gap-1 sm:gap-2 shrink-0">
           {onOpenHistory && (
@@ -176,43 +116,11 @@ export default function Header({ activeTab, setActiveTab, isDark, toggleDark, on
         </div>
       </div>
 
-      <nav aria-label="Navegação principal" className="max-w-7xl mx-auto px-4 py-2 flex flex-wrap items-center gap-3 text-xs text-blue-700 dark:text-blue-300">
-        <a href="/">Calculadora de Horas</a>
-        {navItems.map(item => <a key={item.id} href={getHrefForTab(item.id)}>{item.label}</a>)}
-        <details><summary className="cursor-pointer">Conversores</summary><div className="flex flex-wrap gap-3 py-2"><a href="/horas-decimais">Horas Decimais</a><a href="/horas-e-minutos">Horas e Minutos</a></div></details>
-        <details><summary className="cursor-pointer">Ferramentas auxiliares</summary><div className="flex flex-wrap gap-3 py-2"><a href="/tempo-de-servico">Tempo de Serviço</a><a href="/calculadora-de-dias-uteis">Dias Úteis</a><a href="/valor-da-hora">Valor da Hora</a><a href="/calculadora-semanal">Semanal</a><a href="/calculadora-mensal">Mensal</a></div></details>
-        <details><summary className="cursor-pointer">Mais Calculadoras</summary><div className="py-3"><h2 className="font-bold">Cálculos Trabalhistas</h2><div className="flex flex-wrap gap-3 py-2">{laborItems.filter(item => !['daily','timesheet','monthly','overtime','rate','banco'].includes(item.id)).map(item => <a key={item.id} href={getHrefForTab(item.id)}>{item.label}</a>)}</div></div></details>
+      <nav aria-label="Navegação principal" className="hidden lg:flex max-w-7xl mx-auto px-4 py-2 items-center gap-5 text-sm">
+        {TOOL_GROUPS.map(group=><details key={group.name} className="relative"><summary className="cursor-pointer font-semibold">{group.name}</summary><div className="absolute top-full left-0 mt-2 min-w-64 p-2 grid gap-1 bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700 rounded-xl shadow-xl">{group.items.map(([id,label])=><a key={id} aria-current={activeTab===id?'page':undefined} href={getHrefForTab(id)} className={'block rounded-lg p-2 hover:bg-neutral-100 dark:hover:bg-neutral-800 '+(activeTab===id?'font-bold text-blue-700 dark:text-blue-300':'')} onClick={e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();e.currentTarget.closest('details')?.removeAttribute('open');handleSelect(id);}}>{label}</a>)}</div></details>)}
+        <a href="/calculadoras-trabalhistas" className="font-semibold text-blue-700 dark:text-blue-300">Todas as calculadoras</a><a href="/guia-clt">Guia CLT</a>
       </nav>
-      {/* Mobile Drawer Navigation */}
-      {mobileMenuOpen && (
-        <div id="tool-menu" className="bg-white dark:bg-neutral-900 border-b border-neutral-200 dark:border-neutral-800 px-4 py-3 grid grid-cols-2 gap-1.5 shadow-lg animate-in slide-in-from-top-2 duration-200 max-h-[70vh] overflow-y-auto">
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            const isActive = activeTab === item.id;
-            const href = getHrefForTab(item.id);
-            return (
-              <a
-                key={item.id}
-                href={href}
-                onClick={(e) => {
-                  e.preventDefault();
-                  handleSelect(item.id);
-                }}
-                title={`Calculadora ${item.label}`}
-                aria-label={`Calculadora ${item.label}`}
-                className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-medium transition-colors ${
-                  isActive
-                    ? 'bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 font-bold'
-                    : 'text-neutral-700 dark:text-neutral-300 hover:bg-neutral-50 dark:hover:bg-neutral-800'
-                }`}
-              >
-                <Icon className={`w-4 h-4 ${isActive ? 'text-blue-600 dark:text-blue-400' : 'text-neutral-400'}`} aria-hidden="true" />
-                {item.label}
-              </a>
-            );
-          })}
-        </div>
-      )}
+      {mobileMenuOpen&&<nav id="tool-menu" aria-label="Menu de ferramentas" className="max-h-[70vh] overflow-y-auto border-t border-neutral-200 dark:border-neutral-700 p-4 space-y-3 bg-white dark:bg-neutral-900"><div className="flex gap-4 flex-wrap"><a href="/calculadoras-trabalhistas" className="font-bold text-blue-700 dark:text-blue-300">Todas as calculadoras</a><a href="/guia-clt">Guia CLT</a></div>{TOOL_GROUPS.map(group=><section key={group.name}><h2 className="text-xs font-bold mb-1">{group.name}</h2><div className="grid grid-cols-2 sm:grid-cols-3 gap-1">{group.items.map(([id,label])=><a key={id} aria-current={activeTab===id?'page':undefined} href={getHrefForTab(id)} className={'rounded-lg p-2 text-sm hover:bg-neutral-100 dark:hover:bg-neutral-800 '+(activeTab===id?'font-bold text-blue-700 dark:text-blue-300':'')} onClick={e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();handleSelect(id);}}>{label}</a>)}</div></section>)}</nav>}
     </header>
   );
 }

@@ -1,3 +1,4 @@
+import { TOOL_GROUPS } from '../src/utils/toolNavigation';
 import ShiftCalendar from '../src/components/ShiftCalendar';
 import ProjectTimesheet from '../src/components/ProjectTimesheet';
 import FiscalTools from '../src/components/FiscalTools';
@@ -52,7 +53,7 @@ for (const page of [...pages, { tab: 'not-found', path: '/404', meta: PAGE_META[
   const Calculator = calculators[page.tab];
   const content = page.tab === 'widgets' ? html.match(/<main[\s\S]*?<\/main>/)![0] : renderToStaticMarkup(<>{Calculator && <div id="prerender-calculator"><Calculator /></div>}<StaticPageContent tab={page.tab} articleId={article?.id} /></>);
   if (page.tab !== 'not-found') documents.push({ tab: page.tab, meta: page.meta, text: htmlToText(content) });
-  const navigation = Object.entries(TAB_ROUTES).filter(([tab]) => ['daily','counter','overtime','banco','sum','decimal','minutes','business','service','rate'].includes(tab)).map(([tab, path]) => `<li><a href="${path}">${escape(PAGE_H1_TITLES[tab])}</a></li>`).join('');
+  const navigation = TOOL_GROUPS.flatMap(group=>group.items).filter(([tab])=>tab!==page.tab).map(([tab,label])=>`<li><a href="${TAB_ROUTES[tab]}">${escape(label)}</a></li>`).join('');
   // Keep the static fallback navigable even before React loads. Use the
   // existing route registry and headings; do not invent new destinations.
   const additionalTabs = new Set(['faltas', 'insalubridade', 'seguro', 'fgts', 'excel', 'folha', 'inss', 'irrf', 'vale', 'liquido', 'projetos', 'escalas', 'laborhub', 'blog', 'privacy', 'terms']);

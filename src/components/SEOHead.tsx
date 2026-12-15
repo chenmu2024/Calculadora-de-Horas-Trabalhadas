@@ -16,7 +16,7 @@ export const PAGE_META: Record<string, { title: string; description: string; can
   service: { title: "Calculadora de Tempo de Serviço", description: "Calcule o intervalo entre datas em anos, meses e dias, com o total de dias corridos.", canonical: 'https://calculadoradehorastrabalhadas.org/tempo-de-servico' },
   minutes: { title: "Calculadora de Horas e Minutos – Somador de Minutos", description: "Some e subtraia durações com segundos opcionais. Veja o total em minutos, HH:MM e horas decimais.", canonical: 'https://calculadoradehorastrabalhadas.org/horas-e-minutos' },
   daily: {
-    title: 'Calculadora de Horas | Calculadora de Horas Trabalhadas',
+    title: 'Calculadora de Horas Trabalhadas Online',
     description: 'Calculadora de horas para calcular horas trabalhadas com entrada, intervalo e saída. Veja horas em decimal, saldo da jornada e hora extra.',
     canonical: 'https://calculadoradehorastrabalhadas.org/'
   },
@@ -27,12 +27,12 @@ export const PAGE_META: Record<string, { title: string; description: string; can
   },
   monthly: {
     title: 'Calculadora de Horas Trabalhadas Mensal - CLT',
-    description: 'Calcule o total de horas trabalhadas no mês inteiro. Simulação completa com divisor 220, saldo de horas e total a receber.',
+    description: 'Calcule o total de horas trabalhadas no mês inteiro. Simulação com divisor contratual informado, saldo de horas e total a receber.',
     canonical: 'https://calculadoradehorastrabalhadas.org/calculadora-mensal'
   },
   escala12x36: {
     title: 'Calculadora de Escala 12x36 CLT - Plantões, Noturno e Feriados',
-    description: 'Calcule horas trabalhadas na escala 12x36, adicional noturno urbano com prorrogação (Súmula 60 TST), feriados em dobro e salário bruto.',
+    description: 'Estime horas trabalhadas, remuneração e adicional noturno na escala 12x36 conforme as premissas e o acordo informados.',
     canonical: 'https://calculadoradehorastrabalhadas.org/escala-12x36'
   },
   faltas: {
@@ -76,8 +76,8 @@ export const PAGE_META: Record<string, { title: string; description: string; can
     canonical: 'https://calculadoradehorastrabalhadas.org/somador-de-horas'
   },
   holerite: {
-    title: 'Simulador de Holerite e Salário Líquido CLT',
-    description: 'Simule o seu holerite completo com cálculo de salário líquido, descontos de INSS, IRRF, vale transporte e horas extras com adicionais.',
+    title: 'Simulador de Holerite Completo – Rubricas e Descontos CLT',
+    description: 'Monte um holerite detalhado com proventos, adicionais, descontos, benefícios e memória de cálculo por rubrica.',
     canonical: 'https://calculadoradehorastrabalhadas.org/simulador-de-holerite'
   },
   rescisao: {
