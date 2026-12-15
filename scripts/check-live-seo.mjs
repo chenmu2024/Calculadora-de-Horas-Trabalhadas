@@ -10,8 +10,10 @@ for (const canonical of canonicalUrls) {
   try {
     const response = await fetch(new URL(canonical.pathname, base), { signal: AbortSignal.timeout(15000) });
     assert.equal(response.status, 200);
+    assert.equal(new URL(response.url).pathname, canonical.pathname, 'final URL must match canonical path');
     const html = await response.text();
     assert.ok(html.includes(`rel="canonical" href="${canonical.href}"`), 'canonical');
+    assert.equal((html.match(/rel="canonical"/g)??[]).length,1,'single canonical');
     assert.ok(html.includes('id="jsonld-schema"'), 'schema');
     assert.ok(!/name="robots"[^>]*content="[^"]*noindex/.test(html), 'indexable');
     if (canonical.pathname.includes('/guia-clt/')) assert.ok(/id="art[1-4]-/.test(html), 'article body');

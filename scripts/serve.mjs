@@ -12,7 +12,14 @@ http.createServer(async (request, response) => {
     if (redirect) { response.writeHead(301, { Location: redirect.destination + url.search }); response.end(); return; }
     let filename = path.resolve(root, '.' + decodeURIComponent(url.pathname));
     if (filename !== root && !filename.startsWith(root + path.sep)) throw new Error('Invalid path');
-    try { if ((await stat(filename)).isDirectory()) filename = path.join(filename, 'index.html'); }
+    // Mirror Pages flat HTML routing and the explicit canonical redirects.
+    const rewrite = config.rewrites?.find(rule => rule.source === url.pathname);
+    if (rewrite) filename = path.resolve(root, '.' + rewrite.destination);
+    else if (url.pathname !== '/index.html' && url.pathname.endsWith('.html') && url.pathname !== '/404.html') {
+      const canonical = config.rewrites?.find(rule => rule.destination === url.pathname);
+      if(canonical){ response.writeHead(301,{Location:canonical.source+url.search}); response.end(); return; }
+    }
+    try { if ((await stat(filename)).isDirectory()) filename = path.join(filename, 'index.html'); await stat(filename); }
     catch { filename = path.join(root, '404.html'); response.statusCode = 404; }
     if (path.basename(filename) === '404.html') response.statusCode = 404;
     const content = await readFile(filename);

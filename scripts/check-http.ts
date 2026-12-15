@@ -30,6 +30,13 @@ try {
   for (const path of ['/does-not-exist', '/calculadora-de-horas-trabalhadas', '/somar-horas', '/hora-extra']) {
     assert.equal((await fetch(`http://127.0.0.1:${port}${path}`)).status, 404, path);
   }
+  for (const path of paths.filter(p=>p!=='/')) {
+    for(const legacy of [path+'/',path+'/index.html',path+'.html']){
+      const response = await fetch(`http://127.0.0.1:${port}${legacy}?source=test`, {redirect:'manual'});
+      assert.equal(response.status,301,legacy);
+      assert.equal(response.headers.get('location'),path+'?source=test',legacy);
+    }
+  }
   const config = JSON.parse(await readFile('vercel.json', 'utf8'));
   assert.ok(!config.rewrites.some((rule: { source: string }) => rule.source === '/(.*)' || rule.source === '/*'), 'No soft-404 SPA fallback');
   console.log(`Verified HTTP 200 on ${paths.length} pages, ${aliases.length} preserved 301 aliases and 4 real 404 paths.`);

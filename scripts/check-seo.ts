@@ -14,7 +14,7 @@ pages.push({ tab: 'widgets', path: '/widgets', meta: WIDGET_META });
 assert.equal(new Set(pages.map(page => page.meta.title)).size, pages.length, 'Titles must be unique');
 assert.equal(new Set(pages.map(page => page.meta.canonical)).size, pages.length, 'Canonicals must be unique');
 for (const page of pages) {
-  const html = await readFile(page.path === '/' ? 'dist/index.html' : `dist${page.path}/index.html`, 'utf8');
+  const html = await readFile(page.path === '/' ? 'dist/index.html' : `dist${page.path}.html`, 'utf8');
   const schema = JSON.parse(html.match(/<script id="jsonld-schema" type="application\/ld\+json">([\s\S]*?)<\/script>/)![1]);
   assert.deepEqual(schema, buildStructuredData(page.tab, page.meta), page.path);
   assert.equal((html.match(/<h1\b/g) ?? []).length, 1, page.path);
@@ -50,7 +50,7 @@ assert.equal((sitemap.match(/<url>/g) ?? []).length, pages.length);
 assert.equal((sitemap.match(new RegExp(`<lastmod>${CONTENT_UPDATED}</lastmod>`, 'g')) ?? []).length, pages.length - 2);
 for (const filename of ['llms.txt', 'llms-full.txt']) assert.equal(await readFile(`dist/${filename}`, 'utf8'), await readFile(`public/${filename}`, 'utf8'), `Refresh public/${filename} from its generated dist counterpart after editorial changes`);
 assert.ok((await readFile('dist/404.html', 'utf8')).includes('noindex, follow'));
-const embed = await readFile('dist/embed/horas/index.html', 'utf8');
+const embed = await readFile('dist/embed/horas.html', 'utf8');
 assert.ok(embed.includes('noindex, follow'));
 assert.ok(embed.includes('https://calculadoradehorastrabalhadas.org/'));
 assert.ok(embed.indexOf('id="results"') < embed.indexOf('id="memory"'));
