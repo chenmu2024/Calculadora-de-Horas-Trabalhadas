@@ -39,6 +39,7 @@ import CltVsPjCalculator from '../src/components/CltVsPjCalculator';
 import ExcelDownloadSection from '../src/components/ExcelDownloadSection';
 const noop=()=>{};
 import StaticPageContent from '../src/components/StaticPageContent';
+import WorkweekTransition from '../src/components/WorkweekTransition';
 import { buildStructuredData } from '../src/utils/structuredData';
 import { CONTENT_UPDATED } from '../src/utils/editorial';
 import { buildAIContext, htmlToText } from './ai-context';
@@ -87,6 +88,7 @@ for (const page of [...pages, { tab: 'not-found', path: '/404', meta: PAGE_META[
         {standalone?staticContent:<div className={TOOL_GRID_CLASS}><div className={toolColumnClass(page.tab)}>
           {page.tab==='not-found'?staticContent:<>
             {calculatorContent&&<div id="main-calculator" className="calculator-surface"><div id="prerender-calculator" data-tab={page.tab} inert>{calculatorContent}</div></div>}
+            {page.tab==='blog'&&<WorkweekTransition/>}
             {!['laborhub','blog'].includes(page.tab)&&staticContent}
           </>}
         </div><RelatedToolsPanel activeTab={page.tab}/></div>}
