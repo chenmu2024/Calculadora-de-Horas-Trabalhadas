@@ -1,10 +1,23 @@
 name: Verify website
 on:
   pull_request:
+  workflow_dispatch:
+    inputs:
+      browser:
+        description: Run full browser acceptance
+        type: boolean
+        default: true
+      live:
+        description: Audit current production domain after deployment
+        type: boolean
+        default: false
   push:
     branches: [main]
 permissions:
   contents: read
+concurrency:
+  group: verify-hours-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   verify:
     runs-on: ubuntu-latest
@@ -36,14 +49,14 @@ jobs:
           retention-days: 7
           if-no-files-found: warn
 
-      - name: Install browser acceptance driver (V2 release only)
-        if: github.event_name == 'pull_request' && (github.head_ref == 'v2/labor-calculations-seo' || github.head_ref == 'v2.1/ui-navigation' || github.head_ref == 'fix/stable-first-paint')
+      - name: Install browser acceptance driver
+        if: ((github.event_name == 'workflow_dispatch' && inputs.browser) || (github.event_name == 'pull_request' && startsWith(github.head_ref, 'release/')))
         run: npm install --no-save --package-lock=false --ignore-scripts playwright@1.51.1
-      - name: Chrome desktop and mobile acceptance (V2 release only)
-        if: github.event_name == 'pull_request' && (github.head_ref == 'v2/labor-calculations-seo' || github.head_ref == 'v2.1/ui-navigation' || github.head_ref == 'fix/stable-first-paint')
+      - name: Chrome desktop and mobile acceptance
+        if: ((github.event_name == 'workflow_dispatch' && inputs.browser) || (github.event_name == 'pull_request' && startsWith(github.head_ref, 'release/')))
         run: node scripts/release-browser.mjs
       - name: Retain browser acceptance evidence
-        if: always() && github.event_name == 'pull_request' && (github.head_ref == 'v2/labor-calculations-seo' || github.head_ref == 'v2.1/ui-navigation' || github.head_ref == 'fix/stable-first-paint')
+        if: always() && ((github.event_name == 'workflow_dispatch' && inputs.browser) || (github.event_name == 'pull_request' && startsWith(github.head_ref, 'release/')))
         uses: actions/upload-artifact@v4
         with:
           name: v2-browser-acceptance
@@ -51,8 +64,6 @@ jobs:
           retention-days: 7
           if-no-files-found: warn
 
-      - name: Check actual Cloudflare route layout (V2 release only)
-        if: always() && github.event_name == 'pull_request' && github.head_ref == 'v2/labor-calculations-seo'
-        run: |
-          # Immutable deployment of 8fb3dc8: same route layout as the mobile-only fix.
-          npm run check:live -- https://9d326fa7.calculadora-de-horas-trabalhadas.pages.dev
+      - name: Audit actual production domain after deploy
+        if: github.event_name == 'workflow_dispatch' && inputs.live
+        run: npm run check:live -- https://calculadoradehorastrabalhadas.org

@@ -1,0 +1,6 @@
+# Legal rule maintenance
+
+- Reviewed 2026-12-15: EC 141/2026, MTE 5x2 guidance, STF transition proceedings; use workweek.ts date phases, retain manual contract/legacy options. Recheck the pending STF decision before representing any exception as final.
+- tax-2026.ts is the 2026 rule set. Verify official MPS/MF contribution table, RFB IRRF, MTE insurance table and minimum wage before adding a separate 2027 version. Never relabel old data as a new year. Historical calculations remain available. Verify annual holiday calendar separately; local holidays remain manual.
+- Vacation: Cosit 126/2014 (abono and corresponding third excluded from INSS), Cosit 209/2021 (third taxable for IRRF); keep limited automatic scenarios and confirmed withholding for complex cases. Official citations: https://www.gov.br/receitafederal/pt-br/assuntos/orientacao-tributaria/pagamentos-e-parcelamentos/emissao-e-pagamento-de-darf-das-gps-e-dae/calculo-de-contribuicoes-previdenciarias-e-emissao-de-gps/tabela-de-incidencia-de-contribuicao ; https://normas.receita.fazenda.gov.br/sijut2consulta/link.action?idAto=57670 .
+- No periodic external requests or paid APIs. Review annual figures when official publications exist; run npm run verify and manual browser/live checks after each rule update.

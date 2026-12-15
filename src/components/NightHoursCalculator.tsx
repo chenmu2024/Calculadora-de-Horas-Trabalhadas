@@ -1,3 +1,4 @@
+import {suggestedHours} from '../lib/legal-rules/workweek';
 import { storage, copyText as writeClipboard, nonNegative, notify } from '../utils/browser';
 import { calculateNightShift, isValidTime } from '../utils/time';
 import { MINIMUM_WAGE_2026 } from '../utils/taxCalculations';
@@ -14,7 +15,7 @@ interface NightHoursCalculatorProps {
 
 export default function NightHoursCalculator({ onSelectTab }: NightHoursCalculatorProps) {
   const [salary, setSalary] = useState(() => storage.getItem('calc_night_salary') || '3000');
-  const [weeklyHours, setWeeklyHours] = useState(() => storage.getItem('calc_night_hours') || '44');
+  const [weeklyHours, setWeeklyHours] = useState(() => storage.getItem('calc_night_hours') || suggestedHours());
   const [sector, setSector] = useState<WorkerSector>(() => (storage.getItem('calc_night_sector') as WorkerSector) || 'urban');
   const [customRate, setCustomRate] = useState(() => storage.getItem('calc_night_custom') || '20');
   const [nightClockHours, setNightClockHours] = useState(() => storage.getItem('calc_night_clock') || '40');

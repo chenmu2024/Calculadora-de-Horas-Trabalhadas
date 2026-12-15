@@ -2,13 +2,13 @@ import { calculateDuration, isValidTime, timeToMinutes } from './time';
 interface Row { date: string; start: string; end: string; lunchStart?: string; lunchEnd?: string; breakTime?: string; totalHours: string; overtimePct?: number; restDay?: boolean; targetMinutes?: number }
 const xml = (value: string) => value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 /** Small uncompressed ZIP writer; XLSX uses the standard Open XML package. */
-export function buildWorkbook(entries: Row[], hourlyRate = 25, nightTemplate = false, overtimeTemplate = false, extendNight = false): Uint8Array {
+export function buildWorkbook(entries: Row[], hourlyRate = 25, nightTemplate = false, overtimeTemplate = false, extendNight = false, metadata?: {employee:string;company:string;month:string}): Uint8Array {
   if (!entries.length) throw new Error('A planilha precisa de pelo menos uma linha.');
   const text = (ref: string, value: string) => `<c r="${ref}" t="inlineStr"><is><t>${xml(value)}</t></is></c>`;
   const number = (ref: string, value: number, style = 0) => `<c r="${ref}" s="${style}"><v>${value}</v></c>`;
   const formula = (ref: string, value: string, cached: number, style = 0) => `<c r="${ref}" s="${style}"><f>${xml(value)}</f><v>${cached}</v></c>`;
   const headers = ['Dia / Descrição', 'Entrada', 'Saída Almoço', 'Retorno Almoço', 'Saída Final', 'Pausa', 'Total Horas', 'Horas Extras', 'Saldo (horas decimais)', 'Valor (R$)'];
-  let sheet = `<row r="1">${headers.map((value, i) => text(`${String.fromCharCode(65 + i)}1`, value)).join('')}${text('L1', 'Taxa horária (R$)')}${text('M1', 'Meta em horas reais')}${text('N1', 'Adicional noturno (%)')}${text('K1', 'Horas noturnas fictas')}${text('O1', 'Prorrogação confirmada (1/0)')}${text('P1', 'Adicional HE (0.5 / 1)')}${text('Q1', 'Dia de descanso (1/0)')}${text('R1', 'HE noturnas fictas')}${text('S1', 'Meta diária individual')}</row>`;
+  let sheet = `<row r="1">${headers.map((value, i) => text(`${String.fromCharCode(65 + i)}1`, value)).join('')}${text('L1', 'Taxa horária (R$)')}${text('M1', 'Meta em horas reais')}${text('N1', 'Adicional noturno (%)')}${text('K1', 'Horas noturnas fictas')}${text('O1', 'Prorrogação confirmada (1/0)')}${text('P1', 'Adicional HE (0.5 / 1)')}${text('Q1', 'Dia de descanso (1/0)')}${text('R1', 'HE noturnas fictas')}${text('S1', 'Meta diária individual')}${metadata?text('T1','Funcionário')+text('U1','Empresa')+text('V1','Mês'):''}</row>`;
   const totals = { G: 0, H: 0, I: 0, J: 0, K: 0, R: 0 };
   entries.forEach((entry, i) => {
     const row = i + 2;
@@ -19,7 +19,9 @@ export function buildWorkbook(entries: Row[], hourlyRate = 25, nightTemplate = f
     if (valid && (rest > calculateDuration(entry.start, entry.end) || (hasLunch && total === 0 && rest < calculateDuration(entry.start, entry.end)))) throw new Error('Intervalo fora da jornada.');
     let cells = text(`A${row}`, entry.date);
     for (const [col, value] of [['B', entry.start], ['C', entry.lunchStart], ['D', entry.lunchEnd], ['E', entry.end]]) cells += isValidTime(value ?? '') ? number(`${col}${row}`, timeToMinutes(value!) / 1440, 1) : text(`${col}${row}`, value ?? '');
-    cells += isValidTime(entry.lunchStart ?? '') && isValidTime(entry.lunchEnd ?? '') ? formula(`F${row}`, `MOD(D${row}-C${row}+1,1)`, rest / 1440, 1) : number(`F${row}`, rest / 1440, 1);
+    // Always emit a live lunch formula, including blank monthly templates.
+    const fixedBreak=hasLunch||entry.targetMinutes!==undefined?0:rest/1440;
+    cells += formula(`F${row}`, `IF(AND(ISNUMBER(C${row}),ISNUMBER(D${row})),MOD(D${row}-C${row}+1,1),${fixedBreak})`, rest / 1440, 1);
     cells += formula(`G${row}`, `IF(AND(ISNUMBER(B${row}),ISNUMBER(E${row})),MAX(0,MOD(E${row}-B${row}+1,1)-F${row}),0)`, total / 1440, 1);
     const target = entry.targetMinutes ?? 480;
     if (!Number.isInteger(target) || target < 0 || target >= 1440) throw new Error('Meta diária inválida.');
@@ -51,6 +53,7 @@ export function buildWorkbook(entries: Row[], hourlyRate = 25, nightTemplate = f
     cells += formula(`R${row}`, otNightFormula, otNight, 2);
     const amount = total / 60 * hourlyRate + overtime / 60 * hourlyRate * pct + (nightTemplate ? (nightHours + otNight * pct) * hourlyRate * (1.2 - 52.5 / 60) : 0);
     cells += formula(`J${row}`, `G${row}*24*$L$2+H${row}*24*$L$2*P${row}+IF($N$2>0,(K${row}+R${row}*P${row})*$L$2*(1+$N$2-52.5/60),0)`, amount, 2);
+    if(i===0&&metadata)cells+=text('T2',metadata.employee)+text('U2',metadata.company)+text('V2',metadata.month);
     if (i === 0) cells += number('L2', hourlyRate, 2) + number('M2', 480 / 1440, 1) + number('N2', nightTemplate ? 0.2 : 0, 2) + number('O2', extendNight ? 1 : 0);
     totals.G += total / 1440; totals.H += overtime / 1440; totals.I += valid ? (total - (entry.restDay ? 0 : target)) / 60 : 0; totals.J += amount; totals.K += nightHours; totals.R += otNight;
     sheet += `<row r="${row}">${cells}</row>`;
@@ -63,7 +66,7 @@ export function buildWorkbook(entries: Row[], hourlyRate = 25, nightTemplate = f
     'xl/workbook.xml': '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Ponto" sheetId="1" r:id="rId1"/></sheets><calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>',
     'xl/_rels/workbook.xml.rels': '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>',
     'xl/styles.xml': '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="[h]:mm"/></numFmts><fonts count="1"><font><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" applyNumberFormat="1"/><xf numFmtId="2" fontId="0" fillId="0" borderId="0" applyNumberFormat="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>',
-    'xl/worksheets/sheet1.xml': `<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cols><col min="1" max="1" width="32" customWidth="1"/><col min="2" max="19" width="18" customWidth="1"/></cols><sheetData>${sheet}</sheetData></worksheet>`
+    'xl/worksheets/sheet1.xml': `<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cols><col min="1" max="1" width="32" customWidth="1"/><col min="2" max="22" width="18" customWidth="1"/></cols><sheetData>${sheet}</sheetData></worksheet>`
   };
   const encoder = new TextEncoder();
   const parts: Uint8Array[] = [];
@@ -99,8 +102,8 @@ export function buildWorkbook(entries: Row[], hourlyRate = 25, nightTemplate = f
   for (const part of [...parts, ...central, end]) { result.set(part, cursor); cursor += part.length; }
   return result;
 }
-export function downloadWorkbook(entries: Row[], hourlyRate: number, nightTemplate = false, overtimeTemplate = false, extendNight = false) {
-  const bytes = buildWorkbook(entries, hourlyRate, nightTemplate, overtimeTemplate, extendNight);
+export function downloadWorkbook(entries: Row[], hourlyRate: number, nightTemplate = false, overtimeTemplate = false, extendNight = false, metadata?: {employee:string;company:string;month:string}) {
+  const bytes = buildWorkbook(entries, hourlyRate, nightTemplate, overtimeTemplate, extendNight,metadata);
   const blob = new Blob([bytes as BlobPart], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');

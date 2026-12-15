@@ -1,3 +1,4 @@
+import {suggestedDivisor,suggestedWeekdayMinutes} from '../lib/legal-rules/workweek';
 import { storage, copyText as writeClipboard, nonNegative, notify } from '../utils/browser';
 import { useState, useEffect } from 'react';
 import { hourlyRateForDivisor } from '../utils/conversions';
@@ -13,13 +14,13 @@ interface MonthlyCalculatorProps {
 export default function MonthlyCalculator({ onSelectTab }: MonthlyCalculatorProps) {
   const [calculationType, setCalculationType] = useState<'hourly' | 'monthly'>(() => (storage.getItem('calc_monthly_type') as any) || 'monthly');
   const [monthlySalary, setMonthlySalary] = useState(() => storage.getItem('calc_monthly_sal') || '3300.00');
-  const [divisorCLT, setDivisorCLT] = useState(() => storage.getItem('calc_monthly_div') || '220');
+  const [divisorCLT, setDivisorCLT] = useState(() => storage.getItem('calc_monthly_div') || suggestedDivisor());
   const [hourlyWageInput, setHourlyWageInput] = useState(() => storage.getItem('calc_monthly_hwage') || '15.00');
 
   const [workingDays, setWorkingDays] = useState(() => storage.getItem('calc_monthly_wdays') || '22');
   const [sundaysAndHolidays, setSundaysAndHolidays] = useState(() => storage.getItem('calc_monthly_sdays') || '8');
   const [dailyHours, setDailyHours] = useState(() => storage.getItem('calc_monthly_dhours') || '8');
-  const [dailyMinutes, setDailyMinutes] = useState(() => storage.getItem('calc_monthly_dmins') || '48');
+  const [dailyMinutes, setDailyMinutes] = useState(() => storage.getItem('calc_monthly_dmins') || suggestedWeekdayMinutes());
 
   const [overtime50Hours, setOvertime50Hours] = useState(() => storage.getItem('calc_monthly_ot50') || '10');
   const [overtime100Hours, setOvertime100Hours] = useState(() => storage.getItem('calc_monthly_ot100') || '2');

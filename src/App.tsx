@@ -1,3 +1,4 @@
+import FiscalYearNotice,{FISCAL_TABS} from './components/FiscalYearNotice';
 import { ARTICLE_META } from './utils/articles';
 import CalculationReference from './components/CalculationReference';
 import HoursToolContent from './components/HoursToolContent';
@@ -291,6 +292,7 @@ export default function App() {
                 </div>
               )}
 
+              {FISCAL_TABS.includes(activeTab)&&<FiscalYearNotice/>}
               {WORKWEEK_TABS.includes(activeTab) && <WorkweekTransition />}
                {HOURS_CONTENT[activeTab] ? <HoursToolContent tab={activeTab} /> : <CalculationReference activeTab={activeTab} />}
               {/* SEO Structured Content */}

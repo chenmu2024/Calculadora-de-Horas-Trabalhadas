@@ -1,0 +1,3 @@
+import {TAX_RULES_2026} from '../lib/legal-rules/tax-2026';
+export const FISCAL_TABS=['inss','irrf','liquido','holerite','decimo','seguro','insalubridade','cltpj','ferias','rescisao','rate','night','overtime','monthly'];
+export default function FiscalYearNotice(){return <aside className="rounded-xl border border-neutral-200 dark:border-neutral-700 p-3 text-xs"><strong>Tabelas de referência: {TAX_RULES_2026.year}.</strong> Valores fiscais e previdenciários de 2026; não são uma tabela de 2027. Para competências futuras, confira a publicação oficial antes de usar o resultado. <a className="underline" href={TAX_RULES_2026.sources.inss}>INSS</a> · <a className="underline" href={TAX_RULES_2026.sources.irrf}>IRRF</a>.</aside>;}

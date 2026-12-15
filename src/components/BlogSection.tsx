@@ -90,7 +90,7 @@ export default function BlogSection({ onSelectCalculator, initialArticleId }: { 
               <Sparkles className="w-4 h-4 text-blue-600" /> Resumo Executivo e Pontos-Chave
             </h4>
             <ul className="list-disc pl-5 text-xs text-blue-900/90 space-y-1.5">
-              <li>A jornada padrão limite na CLT é de <strong>8 horas diárias e 44 horas semanais</strong> (<a href="https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452.htm" target="_blank" rel="noopener noreferrer" className="underline hover:text-blue-700">CLT Artigo 58</a>).</li>
+              <li>Antes de 16/12/2026, a referência geral era de <strong>8 horas diárias e 44 horas semanais</strong>; confira a transição para 42h e 40h (<a href="https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452.htm" target="_blank" rel="noopener noreferrer" className="underline hover:text-blue-700">CLT Artigo 58</a>).</li>
               <li>Para calcular horas com minutos no relógio, converta os minutos dividindo por 60 (ex: 30 min = 0,5h).</li>
               <li>Jornadas acima de 6 horas exigem intervalo obrigatório de no mínimo 1 hora de repouso e alimentação.</li>
               <li>Tolerância legal no cartão de ponto: até 5 minutos por registro, não excedendo 10 minutos diários.</li>
@@ -262,7 +262,7 @@ export default function BlogSection({ onSelectCalculator, initialArticleId }: { 
               <Sparkles className="w-4 h-4 text-emerald-600" /> Destaques da Jornada de 44 Horas
             </h4>
             <ul className="list-disc pl-5 text-xs text-emerald-900/90 space-y-1.5">
-              <li>A Constituição Federal (Art. 7º, XIII) fixa o limite máximo de 44 horas semanais normais.</li>
+              <li>Até 15/12/2026, o limite geral era de 44 horas semanais; a EC 141/2026 estabelece a transição para 42h e depois 40h.</li>
               <li>Para folgar aos sábados, a empresa compensa as 4 horas do sábado dividindo-as por 5 dias = <strong>48 minutos adicionais por dia</strong>.</li>
               <li>A jornada diária de segunda a sexta fica fixada em <strong>8 horas e 48 minutos</strong> (ou 8,80 horas decimais).</li>
               <li>Calculadores online como o <a href={getHrefForTab('timesheet')} onClick={(e) => { e.preventDefault(); onSelectCalculator('timesheet'); }} className="text-emerald-800 font-bold underline">calculadoradehorastrabalhadas.org</a> automatizam a conferência de horas excedentes.</li>
@@ -273,7 +273,7 @@ export default function BlogSection({ onSelectCalculator, initialArticleId }: { 
             1. A Regra Constitucional das 44 Horas Semanais
           </h2>
           <p>
-            O artigo 7º, inciso XIII, da Constituição Federal de 1988 estabelece que é direito dos trabalhadores urbanos e rurais a duração do trabalho normal não superior a <strong>8 horas diárias e 44 horas semanais</strong>, facultada a compensação de horários e a redução da jornada mediante acordo ou convenção coletiva de trabalho.
+            A regra anterior do art. 7º, XIII, limitava a jornada normal a <strong>8 horas diárias e 44 horas semanais</strong>. A EC 141/2026 prevê 42h a partir de 16/12/2026 e 40h a partir de 16/12/2027, observadas exceções e regras de compensação. Os exemplos de 44h a seguir são históricos ou contratuais quando aplicáveis.
           </p>
 
           <h2 id="art2-compensacao" className="text-xl font-extrabold text-neutral-900 dark:text-neutral-100 pt-4 border-b border-neutral-200 dark:border-neutral-700 pb-2">
