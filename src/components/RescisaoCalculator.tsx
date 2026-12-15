@@ -221,10 +221,11 @@ export default function RescisaoCalculator({ onSelectTab }: RescisaoCalculatorPr
             onChange={(e) => { setTipoDesligamento(e.target.value as TipoDesligamento); setTipoAviso(e.target.value === 'pedido_demissao' ? 'trabalhado' : 'indenizado'); }}
             className="w-full min-w-0 max-w-full px-3 py-2.5 bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 rounded-xl font-bold text-neutral-900 dark:text-neutral-100 focus:ring-2 focus:ring-blue-500 focus:outline-none cursor-pointer"
           >
-            <option value="sem_justa_causa">Demissão sem justa causa (Pelo empregador)</option>
-            <option value="pedido_demissao">Pedido de demissão (Pelo empregado)</option>
-            <option value="acordo_mutuo">Acordo Consensual entre as Partes (Art. 484-A)</option>
+            <option value="sem_justa_causa">Sem justa causa</option>
+            <option value="pedido_demissao">Pedido de demissão</option>
+            <option value="acordo_mutuo">Acordo (art. 484-A)</option>
           </select>
+          <p className="mt-1 text-[11px] text-neutral-500">Sem justa causa: dispensa pelo empregador; pedido: iniciativa do empregado; acordo: decisão consensual.</p>
         </div>
 
         {/* Anos de Serviço (Tempo de Empresa) */}
@@ -259,11 +260,12 @@ export default function RescisaoCalculator({ onSelectTab }: RescisaoCalculatorPr
             onChange={(e) => { setTipoAviso(e.target.value as TipoAvisoPrevio); }}
             className="w-full min-w-0 max-w-full px-3 py-2.5 bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-600 rounded-xl font-bold text-neutral-900 dark:text-neutral-100 focus:ring-2 focus:ring-blue-500 focus:outline-none cursor-pointer"
           >
-            {tipoDesligamento !== 'pedido_demissao' && <option value="indenizado">Indenizado (pago sem trabalhar)</option>}
-            <option value="trabalhado">Trabalhado (Cumprido normalmente)</option>
-            {tipoDesligamento === 'pedido_demissao' && <option value="dispensado">Dispensado sem desconto (confirme com o RH)</option>}
-            {tipoDesligamento === 'pedido_demissao' && <option value="nao_cumprido">Não cumprido pelo empregado (com desconto)</option>}
+            {tipoDesligamento !== 'pedido_demissao' && <option value="indenizado">Indenizado</option>}
+            <option value="trabalhado">Trabalhado</option>
+            {tipoDesligamento === 'pedido_demissao' && <option value="dispensado">Dispensado sem desconto</option>}
+            {tipoDesligamento === 'pedido_demissao' && <option value="nao_cumprido">Não cumprido</option>}
           </select>
+          <p className="mt-1 text-[11px] text-neutral-500">Indenizado: pago sem trabalho; trabalhado: cumprido normalmente. No pedido, confirme dispensa sem desconto ou dias não cumpridos sujeitos a desconto.</p>
         </div>
 
         {/* Dias trabalhados no mês do desligamento */}
