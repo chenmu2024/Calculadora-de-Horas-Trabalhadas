@@ -37,6 +37,7 @@ const FGTSCalculator = React.lazy(() => import('./components/FGTSCalculator'));
 const FolhaDePontoCalculator = React.lazy(() => import('./components/FolhaDePontoCalculator'));
 const FiscalTools = React.lazy(() => import('./components/FiscalTools'));
 const ProjectTimesheet = React.lazy(() => import('./components/ProjectTimesheet'));
+const ShiftCalendar = React.lazy(() => import('./components/ShiftCalendar'));
 const LaborHub = React.lazy(() => import('./components/LaborHub'));
 const ExcelDownloadSection = React.lazy(() => import('./components/ExcelDownloadSection'));
 const BlogSection = React.lazy(() => import('./components/BlogSection'));
@@ -95,6 +96,7 @@ export const PAGE_SUBTITLES: Record<string, string> = {
   vale: "Calcule custo mensal de transporte, desconto do trabalhador e participação do empregador.",
   liquido: "Calcule rapidamente o salário líquido mensal de 2026 após INSS, IRRF e outros descontos informados.",
   projetos: 'Registre horas por projeto, cliente e tarefa, calcule valores faturáveis, filtre por período e exporte relatórios CSV. Sem cadastro.',
+  escalas: 'Gere um calendário mensal de trabalho e folgas com ciclos 5x2, 6x1, 12x36 ou personalizados. Exporte CSV ou calendário ICS.',
   laborhub: "Escolha calculadoras de rescisão, férias, FGTS, seguro-desemprego, salário líquido, INSS e folha de ponto.",
   blog: 'Aprenda tudo sobre regras de ponto, tolerância de 10 minutos, intervalo intrajornada, adicional noturno e divisor 220 da CLT.',
   about: 'Conheça nossa missão, transparência, precisão dos cálculos e compromisso com os direitos trabalhistas no Brasil.',
@@ -134,6 +136,7 @@ export const PAGE_H1_TITLES: Record<string, string> = {
   vale: "Calculadora de Vale-Transporte",
   liquido: "Calculadora de Salário Líquido",
   projetos: 'Timesheet de Projetos',
+  escalas: 'Simulador de Escala de Trabalho',
   laborhub: "Calculadoras Trabalhistas",
   blog: 'Guia Completo da CLT e Horas Trabalhadas',
   about: 'Sobre Nós - Transparência e Precisão no Cálculo CLT',
@@ -290,6 +293,7 @@ export default function App() {
                     {activeTab === 'folha' && <FolhaDePontoCalculator />}
                     {['inss','irrf','vale','liquido'].includes(activeTab) && <FiscalTools key={activeTab} mode={activeTab as 'inss'|'irrf'|'vale'|'liquido'} />}
                     {activeTab === 'projetos' && <ProjectTimesheet />}
+                    {activeTab === 'escalas' && <ShiftCalendar />}
                     {activeTab === 'laborhub' && <LaborHub />}
                     {activeTab === 'blog' && <BlogSection onSelectCalculator={setActiveTab} />}
                   </Suspense></CalculatorErrorBoundary>

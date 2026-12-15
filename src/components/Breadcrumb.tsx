@@ -37,6 +37,7 @@ const TAB_NAMES: Record<string, string> = {
   vale: "Calculadora de Vale-Transporte",
   liquido: "Calculadora de Salário Líquido",
   projetos: 'Timesheet de Projetos',
+  escalas: 'Simulador de Escala de Trabalho',
   laborhub: "Calculadoras Trabalhistas",
   blog: 'Guia da CLT',
   about: 'Sobre Nós',

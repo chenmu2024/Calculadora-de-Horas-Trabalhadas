@@ -113,8 +113,8 @@ export default function ExcelDownloadSection() {
   const formulasList = [
     {
       title: '1. Calcular Horas Trabalhadas com Almoço',
-      formula: '=(E2-B2)-(D2-C2)',
-      desc: 'Subtrai o horário final do inicial e desconta a duração da pausa de almoço.',
+      formula: '=MOD(E2-B2;1)-F2',
+      desc: 'Calcula a duração, inclusive após a meia-noite, e desconta a pausa registrada em F2.',
     },
     {
       title: '2. Formatação para Soma Total Superior a 24 Horas',
@@ -127,9 +127,9 @@ export default function ExcelDownloadSection() {
       desc: 'Multiplica por 24 para converter a fração de dia do Excel em número decimal.',
     },
     {
-      title: '4. Identificar Horas Extras Acima de 8h',
-      formula: '=SE(TOTAL>VALOR("08:00"); TOTAL-VALOR("08:00"); 0)',
-      desc: 'Calcula o excedente da jornada diária regulamentar.',
+      title: '4. Identificar o Excedente da Meta Diária',
+      formula: '=MÁXIMO(0;G2-$M$2)',
+      desc: 'Calcula o excedente em relação à meta escolhida em M2; pagamento depende do acordo aplicável.',
     },
   ];
 

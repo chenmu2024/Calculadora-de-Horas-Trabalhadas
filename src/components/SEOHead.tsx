@@ -112,6 +112,7 @@ export const PAGE_META: Record<string, { title: string; description: string; can
   vale: { title: "Calculadora de Vale-Transporte – Desconto e Custo Mensal", description: "Calcule custo mensal de transporte, desconto do trabalhador e participação do empregador.", canonical: 'https://calculadoradehorastrabalhadas.org/calculadora-vale-transporte' },
   liquido: { title: "Calculadora de Salário Líquido 2026 – INSS e IRRF", description: "Calcule rapidamente o salário líquido mensal de 2026 após INSS, IRRF e outros descontos informados.", canonical: 'https://calculadoradehorastrabalhadas.org/calculadora-salario-liquido' },
   projetos: { title: 'Timesheet Online Grátis – Controle de Horas por Projeto', description: 'Registre horas por projeto, cliente e tarefa, calcule valores faturáveis, filtre por período e exporte relatórios CSV. Sem cadastro.', canonical: 'https://calculadoradehorastrabalhadas.org/timesheet-projetos' },
+  escalas: { title: 'Simulador de Escala de Trabalho – 5x2, 6x1 e 12x36', description: 'Gere um calendário mensal de trabalho e folgas com ciclos 5x2, 6x1, 12x36 ou personalizados. Exporte CSV ou calendário ICS.', canonical: 'https://calculadoradehorastrabalhadas.org/simulador-de-escala' },
   laborhub: { title: "Calculadoras Trabalhistas Online Grátis – CLT", description: "Escolha calculadoras de rescisão, férias, FGTS, seguro-desemprego, salário líquido, INSS e folha de ponto.", canonical: 'https://calculadoradehorastrabalhadas.org/calculadoras-trabalhistas' },
   blog: {
     title: 'Guia Completo da CLT e Horas Trabalhadas 2026',

@@ -1,3 +1,4 @@
+import ShiftCalendar from '../src/components/ShiftCalendar';
 import ProjectTimesheet from '../src/components/ProjectTimesheet';
 import FiscalTools from '../src/components/FiscalTools';
 import FolhaDePontoCalculator from '../src/components/FolhaDePontoCalculator';
@@ -30,7 +31,7 @@ import { TAB_ROUTES, PATH_TO_TAB } from '../src/utils/routes';
 import { ARTICLE_META } from '../src/utils/articles';
 import { WIDGET_META } from '../src/utils/widgets';
 
-const calculators: Record<string, React.ComponentType> = { projetos: ProjectTimesheet, inss: () => <FiscalTools mode="inss" />, irrf: () => <FiscalTools mode="irrf" />, vale: () => <FiscalTools mode="vale" />, liquido: () => <FiscalTools mode="liquido" />, folha: FolhaDePontoCalculator, fgts: FGTSCalculator, rescisao: RescisaoCalculator, ferias: FeriasCalculator, daily: DailyCalculator, sum: TimeSumCalculator, banco: BancoDeHorasCalculator, rate: HourlyRateCalculator, overtime: OvertimeCalculator, counter: HourCounterCalculator, decimal: DecimalHoursCalculator, business: BusinessDaysCalculator, service: ServiceTimeCalculator, minutes: HoursMinutesCalculator };
+const calculators: Record<string, React.ComponentType> = { escalas: ShiftCalendar, projetos: ProjectTimesheet, inss: () => <FiscalTools mode="inss" />, irrf: () => <FiscalTools mode="irrf" />, vale: () => <FiscalTools mode="vale" />, liquido: () => <FiscalTools mode="liquido" />, folha: FolhaDePontoCalculator, fgts: FGTSCalculator, rescisao: RescisaoCalculator, ferias: FeriasCalculator, daily: DailyCalculator, sum: TimeSumCalculator, banco: BancoDeHorasCalculator, rate: HourlyRateCalculator, overtime: OvertimeCalculator, counter: HourCounterCalculator, decimal: DecimalHoursCalculator, business: BusinessDaysCalculator, service: ServiceTimeCalculator, minutes: HoursMinutesCalculator };
 const escape = (value: string) => value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const base = await readFile('dist/index.html', 'utf8');
 if (!base.includes('<!-- /prerender-root -->')) throw new Error('Missing pre-render root boundary');
@@ -54,7 +55,7 @@ for (const page of [...pages, { tab: 'not-found', path: '/404', meta: PAGE_META[
   const navigation = Object.entries(TAB_ROUTES).filter(([tab]) => ['daily','counter','overtime','banco','sum','decimal','minutes','business','service','rate'].includes(tab)).map(([tab, path]) => `<li><a href="${path}">${escape(PAGE_H1_TITLES[tab])}</a></li>`).join('');
   // Keep the static fallback navigable even before React loads. Use the
   // existing route registry and headings; do not invent new destinations.
-  const additionalTabs = new Set(['faltas', 'insalubridade', 'seguro', 'fgts', 'excel', 'folha', 'inss', 'irrf', 'vale', 'liquido', 'projetos', 'laborhub', 'blog', 'privacy', 'terms']);
+  const additionalTabs = new Set(['faltas', 'insalubridade', 'seguro', 'fgts', 'excel', 'folha', 'inss', 'irrf', 'vale', 'liquido', 'projetos', 'escalas', 'laborhub', 'blog', 'privacy', 'terms']);
   const additional = pages.filter(entry => additionalTabs.has(entry.tab) && !entry.path.startsWith('/guia-clt/') || entry.path === '/widgets')
     .filter(entry => entry.path !== page.path)
     .map(entry => `<li><a href="${entry.path}">${escape(entry.h1)}</a></li>`).join('');

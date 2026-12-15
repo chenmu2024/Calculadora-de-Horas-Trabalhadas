@@ -40,6 +40,7 @@ export default function Header({ activeTab, setActiveTab, isDark, toggleDark, on
     { id: 'vale', label: 'Vale-Transporte', icon: Calendar },
     { id: 'liquido', label: 'Salário Líquido', icon: DollarSign },
     { id: 'projetos', label: 'Timesheet', icon: Clock },
+    { id: 'escalas', label: 'Escalas', icon: Calendar },
     { id: 'laborhub', label: 'Cálculos Trabalhistas', icon: BookOpen },
     { id: 'blog', label: 'Guia CLT', icon: BookOpen },
   ];
