@@ -7,6 +7,10 @@ on:
         description: Run full browser acceptance
         type: boolean
         default: true
+      extended:
+        description: Run targeted Firefox, WebKit and workbook recalculation
+        type: boolean
+        default: false
       live:
         description: Audit current production domain after deployment
         type: boolean
@@ -21,7 +25,7 @@ concurrency:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -67,3 +71,26 @@ jobs:
       - name: Audit actual production domain after deploy
         if: github.event_name == 'workflow_dispatch' && inputs.live
         run: npm run check:live -- https://calculadoradehorastrabalhadas.org
+
+      - name: Install opt-in extended QA engines
+        if: (github.event_name == 'workflow_dispatch' && inputs.extended) || (github.event_name == 'pull_request' && startsWith(github.head_ref, 'qa/'))
+        run: |
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.56.1 hyperformula@3.0.0
+          npx playwright install --with-deps firefox webkit
+      - name: Targeted Firefox and WebKit acceptance
+        if: (github.event_name == 'workflow_dispatch' && inputs.extended) || (github.event_name == 'pull_request' && startsWith(github.head_ref, 'qa/'))
+        run: node scripts/check-cross-browser.mjs
+      - name: Recalculate actual workbook formulas independently
+        if: ${{ !cancelled() && ((github.event_name == 'workflow_dispatch' && inputs.extended) || (github.event_name == 'pull_request' && startsWith(github.head_ref, 'qa/'))) }}
+        run: npx tsx scripts/check-workbook-recalc.ts
+      - name: Read-only live audit for final QA branch
+        if: ${{ !cancelled() && github.event_name == 'pull_request' && startsWith(github.head_ref, 'qa/') }}
+        run: npm run check:live -- https://calculadoradehorastrabalhadas.org
+      - name: Retain extended browser evidence
+        if: ${{ always() && ((github.event_name == 'workflow_dispatch' && inputs.extended) || (github.event_name == 'pull_request' && startsWith(github.head_ref, 'qa/'))) }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: extended-browser-evidence
+          path: qa-cross-browser/
+          retention-days: 7
+          if-no-files-found: warn
