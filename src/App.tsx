@@ -3,6 +3,7 @@ import CalculationReference from './components/CalculationReference';
 import HoursToolContent from './components/HoursToolContent';
 import { HOURS_CONTENT } from './utils/hoursContent';
 import { TOOL_ANSWERS } from './utils/editorial';
+import { TOOL_GROUPS } from './utils/toolNavigation';
 import BrowserNotice from './components/BrowserNotice';
 import CalculatorErrorBoundary from './components/CalculatorErrorBoundary';
 import React, { useState, useEffect, Suspense } from 'react';
@@ -207,18 +208,6 @@ export default function App() {
         </div>
       )}
 
-      {/* Top Banner */}
-      <div className="bg-neutral-900 text-neutral-200 py-1.5 px-4 text-xs font-medium flex items-center justify-center gap-1.5 transition-colors">
-        <Sparkles className="w-3.5 h-3.5 text-amber-300" />
-        <span>Calculadora de Horas — ferramentas gratuitas no navegador</span>
-        <button
-          onClick={() => setActiveTab('excel')}
-          className="underline hover:text-amber-300 ml-2 font-bold cursor-pointer hidden sm:inline"
-        >
-          [Baixar Planilha Excel Modelo]
-        </button>
-      </div>
-
       {/* Header */}
       <Header 
         activeTab={activeTab} 
@@ -228,26 +217,12 @@ export default function App() {
         onOpenHistory={() => setIsHistoryOpen(true)}
       />
 
-      {/* Hero Headline Section */}
-      <section className="bg-white dark:bg-neutral-900 border-b border-neutral-200 dark:border-neutral-800 py-4 sm:py-8 px-4 transition-colors">
-        <div className="max-w-4xl mx-auto text-center space-y-3">
-          {(activeTab === 'ferias' || activeTab === 'rescisao') && <Breadcrumb activeTab={activeTab} onSelectTab={setActiveTab} />}
-          <h1 className="text-2xl sm:text-4xl font-extrabold text-neutral-900 dark:text-white tracking-tight leading-tight">
-            {ARTICLE_META.find(row => pathname.replace(/\/$/, '') === `/guia-clt/${row.slug}`)?.title || PAGE_H1_TITLES[activeTab] || 'Calculadora de Horas Trabalhadas'}
-          </h1>
-          <p className="text-neutral-600 dark:text-neutral-400 text-xs sm:text-base max-w-2xl mx-auto leading-relaxed">
-            {ARTICLE_META.find(row => pathname.replace(/\/$/, '') === `/guia-clt/${row.slug}`)?.description || PAGE_SUBTITLES[activeTab] || 'Ferramenta gratuita para calcular horas trabalhadas no dia, na semana e no mês, intervalo de almoço, valor da hora, horas extras (50% e 100%) e adicional noturno no padrão CLT.'}
-          </p>
-
-          <a href={activeTab === 'daily' ? '#daily-hours' : '#main-calculator'} className="inline-block text-sm font-bold text-blue-700 dark:text-blue-300 underline">Ir para a calculadora</a>
-          <nav aria-label="Ferramentas de horas" className="flex flex-wrap justify-center gap-3 text-xs text-blue-700 dark:text-blue-300">{['daily','counter','overtime','banco','sum','decimal'].map(tab => <a key={tab} href={getHrefForTab(tab)}>{({daily:'Horas Trabalhadas',counter:'Contador de Horas',overtime:'Horas Extras',banco:'Banco de Horas',sum:'Somar Horas',decimal:'Horas Decimais'} as Record<string,string>)[tab]}</a>)}</nav>
-        </div>
-      </section>
-
-      {/* Main Content Area */}
-      <main className="max-w-6xl mx-auto px-4 py-8 flex-1 w-full">
-        {activeTab !== 'ferias' && activeTab !== 'rescisao' && <Breadcrumb activeTab={activeTab} onSelectTab={setActiveTab} />}
-
+      <section className="page-heading"><div className="page-shell">
+          <Breadcrumb activeTab={activeTab} onSelectTab={setActiveTab} />
+          <h1 className="page-title">{ARTICLE_META.find(row => pathname.replace(/\/$/, '') === `/guia-clt/${row.slug}`)?.title || PAGE_H1_TITLES[activeTab] || 'Calculadora de Horas Trabalhadas'}</h1>
+          <p className="page-description">{ARTICLE_META.find(row => pathname.replace(/\/$/, '') === `/guia-clt/${row.slug}`)?.description || PAGE_SUBTITLES[activeTab] || 'Ferramentas gratuitas para horas, salário e direitos trabalhistas.'}</p>
+          {!isStandalonePage&&activeTab!=='blog'&&activeTab!=='not-found'&&<div className="page-trust"><span><CheckCircle size={14}/> Grátis · Sem cadastro</span><span>Calculado no navegador</span></div>}
+        </div></section><main className="page-shell flex-1 w-full pb-10">
         {isStandalonePage ? (
           <Suspense fallback={<div className="p-8 text-center text-xs text-neutral-500">Carregando conteúdo...</div>}>
             {activeTab === 'about' && <AboutUsPage onSelectCalculator={setActiveTab} />}
@@ -256,9 +231,9 @@ export default function App() {
             {activeTab === 'privacy' && <PrivacyPage />}
           </Suspense>
         ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-7">
             {/* Main Column (8 cols) */}
-            <div className="lg:col-span-8 min-w-0 space-y-8">
+            <div className={(activeTab==='laborhub' ? "lg:col-span-12" : "lg:col-span-9")+" min-w-0 space-y-5"}>
               
               {/* Main Calculator Container Card */}
               {activeTab === 'not-found' ? (
@@ -266,7 +241,7 @@ export default function App() {
                   <NotFound onNavigateHome={() => setActiveTab('daily')} />
                 </Suspense>
               ) : (
-                <div id="main-calculator" className="bg-white dark:bg-neutral-900 rounded-2xl shadow-sm border border-neutral-200 dark:border-neutral-800 p-6 sm:p-8 transition-colors">
+                <div id="main-calculator" className="calculator-surface">
                   <CalculatorErrorBoundary key={activeTab}><Suspense fallback={activeTab === initialTab && initialCalculatorHTML ? <div inert aria-busy="true" dangerouslySetInnerHTML={{ __html: initialCalculatorHTML }} /> : <div className="p-12 text-center text-xs text-neutral-400">Carregando calculadora...</div>}>
                     {activeTab === 'counter' && <HourCounterCalculator />}
                     {activeTab === 'decimal' && <DecimalHoursCalculator />}
@@ -311,74 +286,7 @@ export default function App() {
               <div className="no-print"><CalculatorErrorBoundary key={`faq-${activeTab}`} message="Não foi possível carregar as perguntas frequentes. Tente novamente."><Suspense fallback={null}>{!HOURS_CONTENT[activeTab] && TOOL_ANSWERS[activeTab] && <FAQSection activeTab={activeTab} onSelectTab={setActiveTab} />}</Suspense></CalculatorErrorBoundary></div>
             </div>
 
-            {/* Sidebar Column (4 cols) */}
-            <div className="lg:col-span-4 space-y-6 no-print">
-              {HOURS_CONTENT[activeTab] ? <aside className="tool-card"><h2 className="font-bold">Horas, minutos e jornada</h2><p>Use os registros para conferir durações, conversões e saldos. Todos os cálculos são feitos no navegador.</p><a className="text-blue-600 underline" href="/calculadora-semanal">Conferir horas da semana</a><div className="flex flex-wrap gap-3 mt-3"><button className="tool-button" onClick={() => setIsQuickConverterOpen(true)}>Conversor rápido</button><button className="tool-button" onClick={() => setIsHolidayCalendarOpen(true)}>Calendário de 2026</button>{['daily','banco','overtime','rate'].includes(activeTab) && <button className="tool-button" onClick={() => setIsLegalFAQOpen(true)}>Regras da jornada</button>}</div></aside> : <>
-              
-              {/* Sidebar CTA 1: Excel Planilha Download */}
-              <div className="bg-gradient-to-br from-blue-600 to-indigo-700 rounded-2xl p-6 text-white shadow-md space-y-4">
-                <div className="w-12 h-12 bg-white/10 rounded-xl flex items-center justify-center backdrop-blur-sm">
-                  <FileSpreadsheet className="w-6 h-6 text-amber-300" />
-                </div>
-                <div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-amber-300 block mb-1">
-                    Download Gratuito
-                  </span>
-                  <h3 className="text-lg font-bold">Planilha de Cálculo de Horas Excel</h3>
-                </div>
-                <p className="text-blue-100 text-xs leading-relaxed">
-                  Baixe a planilha pronta em Excel para registro de folha de ponto, com fórmulas automáticas de saldo e horas extras no padrão CLT.
-                </p>
-                <button
-                  onClick={() => setActiveTab('excel')}
-                  className="w-full bg-amber-400 hover:bg-amber-300 text-neutral-900 font-bold py-3 rounded-xl text-xs transition-colors shadow-sm flex items-center justify-center gap-2 cursor-pointer"
-                >
-                  <FileSpreadsheet className="w-4 h-4" /> Baixar Planilha em Excel
-                </button>
-              </div>
-
-              {/* Sidebar Info Card: Regras Rápidas CLT */}
-              <div className="bg-white dark:bg-neutral-900 rounded-2xl p-6 border border-neutral-200 dark:border-neutral-800 shadow-sm space-y-4 transition-colors">
-                <div className="flex items-center gap-2 text-neutral-900 dark:text-white font-bold border-b border-neutral-100 dark:border-neutral-800 pb-3">
-                  <Clock className="w-5 h-5 text-blue-600 dark:text-blue-400" />
-                  <h3 className="text-sm">Resumo da Legislação CLT</h3>
-                </div>
-                <ul className="text-xs text-neutral-600 dark:text-neutral-300 space-y-3">
-                  <li className="flex items-start gap-2">
-                    <CheckCircle className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
-                    <span><strong>Jornada Limite:</strong> Confira a data da jornada, o limite geral vigente e as regras do contrato.</span>
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <CheckCircle className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
-                    <span><strong>Intervalo de Almoço:</strong> Mínimo de 1 hora obrigatória para trabalhos acima de 6h/dia.</span>
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <CheckCircle className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
-                    <span><strong>Adicional de Hora Extra:</strong> Mínimo de 50% em dias úteis e 100% aos domingos e feriados.</span>
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <CheckCircle className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
-                    <span><strong>Divisor Padrão:</strong> Informe o divisor aplicável à jornada e à competência; 220, 210 e 200 são referências de regimes distintos.</span>
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <CheckCircle className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
-                    <span><strong>Trabalho Noturno:</strong> Adicional de 20% das 22h às 5h com hora de 52min30s.</span>
-                  </li>
-                </ul>
-              </div>
-
-              {/* AdSense Placement Space Placeholder */}
-              <div className="bg-neutral-100/70 dark:bg-neutral-800/60 border border-dashed border-neutral-300 dark:border-neutral-700 rounded-2xl p-6 text-center text-xs text-neutral-500 dark:text-neutral-400 space-y-2">
-                <div className="font-semibold text-neutral-400 dark:text-neutral-500 uppercase tracking-wider text-[10px]">
-                  Anúncio patrocinado / AdSense
-                </div>
-                <p className="text-[11px] text-neutral-400 dark:text-neutral-500">
-                  Espaço reservado para monetização com Google AdSense.
-                </p>
-              </div>
-
-              </>}
-            </div>
+            {activeTab!=='laborhub'&&<aside className="lg:col-span-3 min-w-0 space-y-4 no-print"><section className="side-panel"><h2>Ferramentas relacionadas</h2><div className="side-links">{(TOOL_ANSWERS[activeTab]?.related ?? ['daily','folha','liquido','rescisao']).filter(id=>id!==activeTab).map(id=><a key={id} href={getHrefForTab(id)}>{TOOL_GROUPS.flatMap(g=>g.items).find(([tab])=>tab===id)?.[1]??PAGE_H1_TITLES[id]??id}<span aria-hidden="true">›</span></a>)}</div><a className="side-all" href="/calculadoras-trabalhistas">Todas as calculadoras →</a></section><section className="side-panel"><h2>Recursos úteis</h2><div className="side-links"><a href="/planilha-excel-ponto">Planilhas Excel <FileSpreadsheet size={16}/></a><button onClick={()=>setIsQuickConverterOpen(true)}>Conversor rápido <ArrowRightLeft size={16}/></button><button onClick={()=>setIsHolidayCalendarOpen(true)}>Calendário de 2026 <Calendar size={16}/></button><button onClick={()=>setIsLegalFAQOpen(true)}>Regras da jornada <BookOpen size={16}/></button></div></section><section className="side-panel side-privacy"><h2>Simule com confiança</h2><p>Os cálculos são feitos no navegador. Confira as premissas e fontes oficiais de cada ferramenta.</p><a href="/sobre#metodologia-editorial">Metodologia e fontes →</a></section></aside>}
           </div>
         )}
       </main>

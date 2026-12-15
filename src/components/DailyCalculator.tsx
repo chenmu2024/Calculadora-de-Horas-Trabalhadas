@@ -104,7 +104,7 @@ export default function DailyCalculator({ onSelectTab }: DailyCalculatorProps) {
 
   return (
     <div className="animate-in fade-in duration-500">
-      <div className="hidden sm:flex flex-wrap items-center justify-between gap-3 bg-blue-50/70 dark:bg-blue-950/40 border border-blue-200/90 dark:border-blue-800/60 p-3 rounded-xl mb-5 no-print">
+      <div className="hidden no-print">
         <div className="flex items-center gap-2 text-xs font-semibold text-blue-900 dark:text-blue-200">
           <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
           <span>💾 Salvamento automático ativo em tempo real</span>
@@ -120,23 +120,23 @@ export default function DailyCalculator({ onSelectTab }: DailyCalculatorProps) {
         </div>
       </div>
 
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+      <div className="flex flex-col gap-3 mb-4">
         <div>
-          <h2 className="text-2xl font-bold text-neutral-900 dark:text-white">Calculadora de Horas Trabalhadas Diária</h2>
+          <h2 className="text-lg font-bold text-neutral-900 dark:text-white">Registre sua jornada</h2>
           <p className="text-neutral-600 dark:text-neutral-400 text-sm mt-1">
-            Calcule o total de horas trabalhadas no dia com batida de ponto e intervalo de almoço.
+            Preencha os horários para calcular automaticamente.
           </p>
         </div>
 
         {/* Toggle Mode & Print */}
-        <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto no-print">
+        <div className="flex flex-wrap items-center gap-2 no-print">
           <button
             onClick={fillExampleDaily}
-            className="flex items-center gap-1.5 text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 px-3 py-2 rounded-xl transition-colors cursor-pointer shadow-xs"
+            className="daily-primary flex items-center gap-1.5 text-xs font-bold px-3 py-2 rounded-lg transition-colors cursor-pointer"
           >
             <Sparkles className="w-3.5 h-3.5 text-amber-300" /> Preencher Exemplo
           </button>
-          <div className="inline-flex p-1 bg-neutral-100 dark:bg-neutral-800 rounded-lg text-xs font-semibold">
+          <div className="inline-flex flex-wrap p-1 bg-neutral-100 dark:bg-neutral-800 rounded-lg text-xs font-semibold min-w-0">
             <button
               onClick={() => setMode('4points')}
               className={`px-3 py-1.5 rounded-md transition-all cursor-pointer ${
@@ -174,7 +174,7 @@ export default function DailyCalculator({ onSelectTab }: DailyCalculatorProps) {
       </div>
 
       {mode === '4points' ? (
-        <div id="daily-hours" className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
+        <div id="daily-hours" className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
           <div>
             <label htmlFor="daily-in1" className="block text-xs font-semibold text-neutral-600 dark:text-neutral-300 mb-1">Entrada</label>
             <input
@@ -258,6 +258,91 @@ export default function DailyCalculator({ onSelectTab }: DailyCalculatorProps) {
         </div>
       )}
 
+      {/* CLT Legal Compliance Check Banner */}
+      {!validInputs && <p role="alert" className="text-sm font-semibold text-red-700 dark:text-red-300">Preencha os horários em sequência. A jornada deve terminar em menos de 24 horas; o intervalo deve estar dentro do turno.</p>}
+      {/* Results Card */}
+      {validInputs && <div className="daily-result text-white rounded-2xl p-4 sm:p-6 space-y-4">
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-5">
+          <div className="col-span-2 sm:col-span-1">
+            <p className="text-xs font-medium text-neutral-300 mb-1 uppercase tracking-wider">Total Trabalhado</p>
+            <div className="text-4xl font-extrabold tabular-nums text-teal-200">{totalFormatted}</div>
+            <p className="text-xs text-neutral-400 mt-1">Horas efetivas no dia</p>
+          </div>
+          <div className="rounded-xl bg-white/5 p-3 sm:p-2">
+            <p className="text-xs font-medium text-neutral-400 mb-1 uppercase tracking-wider">Intervalo Almoço</p>
+            <div className="text-2xl font-bold font-mono text-neutral-200">{intervalFormatted}</div>
+            <p className="text-xs text-neutral-400 mt-1">Pausa / Descanso</p>
+          </div>
+          <div className="rounded-xl bg-white/5 p-3 sm:p-2">
+            <p className="text-xs font-medium text-neutral-400 mb-1 uppercase tracking-wider">Horas Extras (+)</p>
+            <div className="text-2xl font-bold font-mono text-emerald-400">{overtimeFormatted}</div>
+            <p className="text-xs text-neutral-400 mt-1">Excedente da meta ({dailyTarget})</p>
+          </div>
+        </div>
+
+        {wageVal > 0 && (
+          <div className="bg-neutral-800/80 p-4 rounded-xl border border-neutral-700/80 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+            <div>
+              <span className="text-neutral-400 block font-semibold">Valor Estimado do Dia Trabalhado:</span>
+              <span className="text-xl font-extrabold font-mono text-emerald-400">
+                R$ {totalEarned.toFixed(2).replace('.', ',')}
+              </span>
+            </div>
+            <div className="text-neutral-300 font-mono text-right space-y-0.5 text-[11px]">
+              <div>Jornada Normal: R$ {normalEarned.toFixed(2).replace('.', ',')} ({normalHoursCount.toFixed(2)}h)</div>
+              {overtimeEarned > 0 && (
+                <div className="text-emerald-300 font-bold">
+                  Horas Extras (+{overtimePercent}%): R$ {overtimeEarned.toFixed(2).replace('.', ',')} ({overtimeHoursCount.toFixed(2)}h)
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        <div className="flex flex-col sm:flex-row gap-2 no-print">
+          <button
+            onClick={copyResult}
+            className="flex-1 bg-neutral-800 hover:bg-neutral-700 text-neutral-200 text-xs font-semibold py-2.5 rounded-xl transition-colors flex items-center justify-center gap-2 border border-neutral-700 cursor-pointer"
+          >
+            {copied ? (
+              <>
+                <Check className="w-4 h-4 text-emerald-400" />
+                Resultado Copiado!
+              </>
+            ) : (
+              <>
+                <Copy className="w-4 h-4 text-neutral-400" />
+                Copiar Resumo do Dia
+              </>
+            )}
+          </button>
+
+          <button
+            onClick={handlePrint}
+            className="daily-primary text-xs font-semibold px-4 py-2.5 rounded-lg transition-colors flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <Printer className="w-4 h-4" /> Imprimir
+          </button>
+        </div>
+      </div>}
+
+      <CLTAlertBanner
+        breakMinutes={intervalMin}
+        totalMinutes={totalMin}
+        overtimeMinutes={overtimeMin}
+      />
+
+      {/* Warnings */}
+      {showIntervalWarning && (
+        <div className="mb-6 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 text-amber-800 dark:text-amber-200 p-3.5 rounded-xl text-xs flex items-center gap-2">
+          <AlertCircle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
+          <span>
+            <strong>Atenção CLT (Art. 71):</strong> Para jornadas superiores a 6 horas diárias, o intervalo geral é de no mínimo 1 hora, salvo redução válida por acordo coletivo.
+          </span>
+        </div>
+      )}
+
+      <details className="daily-options no-print"><summary>Configurar meta, valor da hora e atalhos</summary><div className="pt-4">
       {/* Quick presets for common shifts */}
       <div className="mb-6 flex flex-wrap items-center gap-2 text-xs no-print">
         <span className="font-semibold text-neutral-500 dark:text-neutral-400">Atalhos de Turnos:</span>
@@ -367,90 +452,7 @@ export default function DailyCalculator({ onSelectTab }: DailyCalculatorProps) {
         </div>
       </div>
 
-      {/* CLT Legal Compliance Check Banner */}
-      {!validInputs && <p role="alert" className="text-sm font-semibold text-red-700 dark:text-red-300">Preencha os horários em sequência. A jornada deve terminar em menos de 24 horas; o intervalo deve estar dentro do turno.</p>}
-      <CLTAlertBanner
-        breakMinutes={intervalMin}
-        totalMinutes={totalMin}
-        overtimeMinutes={overtimeMin}
-      />
-
-      {/* Warnings */}
-      {showIntervalWarning && (
-        <div className="mb-6 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 text-amber-800 dark:text-amber-200 p-3.5 rounded-xl text-xs flex items-center gap-2">
-          <AlertCircle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
-          <span>
-            <strong>Atenção CLT (Art. 71):</strong> Para jornadas superiores a 6 horas diárias, o intervalo geral é de no mínimo 1 hora, salvo redução válida por acordo coletivo.
-          </span>
-        </div>
-      )}
-
-      {/* Results Card */}
-      {validInputs && <div className="bg-gradient-to-br from-neutral-900 to-neutral-800 text-white rounded-2xl p-6 shadow-md space-y-6">
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 divide-y sm:divide-y-0 sm:divide-x divide-neutral-700">
-          <div>
-            <p className="text-xs font-medium text-neutral-400 mb-1 uppercase tracking-wider">Total Trabalhado</p>
-            <div className="text-3xl font-extrabold font-mono text-blue-400">{totalFormatted}</div>
-            <p className="text-xs text-neutral-400 mt-1">Horas efetivas no dia</p>
-          </div>
-          <div className="pt-4 sm:pt-0 sm:pl-6">
-            <p className="text-xs font-medium text-neutral-400 mb-1 uppercase tracking-wider">Intervalo Almoço</p>
-            <div className="text-2xl font-bold font-mono text-neutral-200">{intervalFormatted}</div>
-            <p className="text-xs text-neutral-400 mt-1">Pausa / Descanso</p>
-          </div>
-          <div className="pt-4 sm:pt-0 sm:pl-6">
-            <p className="text-xs font-medium text-neutral-400 mb-1 uppercase tracking-wider">Horas Extras (+)</p>
-            <div className="text-2xl font-bold font-mono text-emerald-400">{overtimeFormatted}</div>
-            <p className="text-xs text-neutral-400 mt-1">Excedente da meta ({dailyTarget})</p>
-          </div>
-        </div>
-
-        {wageVal > 0 && (
-          <div className="bg-neutral-800/80 p-4 rounded-xl border border-neutral-700/80 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
-            <div>
-              <span className="text-neutral-400 block font-semibold">Valor Estimado do Dia Trabalhado:</span>
-              <span className="text-xl font-extrabold font-mono text-emerald-400">
-                R$ {totalEarned.toFixed(2).replace('.', ',')}
-              </span>
-            </div>
-            <div className="text-neutral-300 font-mono text-right space-y-0.5 text-[11px]">
-              <div>Jornada Normal: R$ {normalEarned.toFixed(2).replace('.', ',')} ({normalHoursCount.toFixed(2)}h)</div>
-              {overtimeEarned > 0 && (
-                <div className="text-emerald-300 font-bold">
-                  Horas Extras (+{overtimePercent}%): R$ {overtimeEarned.toFixed(2).replace('.', ',')} ({overtimeHoursCount.toFixed(2)}h)
-                </div>
-              )}
-            </div>
-          </div>
-        )}
-
-        <div className="flex flex-col sm:flex-row gap-2 no-print">
-          <button
-            onClick={copyResult}
-            className="flex-1 bg-neutral-800 hover:bg-neutral-700 text-neutral-200 text-xs font-semibold py-2.5 rounded-xl transition-colors flex items-center justify-center gap-2 border border-neutral-700 cursor-pointer"
-          >
-            {copied ? (
-              <>
-                <Check className="w-4 h-4 text-emerald-400" />
-                Resultado Copiado!
-              </>
-            ) : (
-              <>
-                <Copy className="w-4 h-4 text-neutral-400" />
-                Copiar Resumo do Dia
-              </>
-            )}
-          </button>
-
-          <button
-            onClick={handlePrint}
-            className="bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-sm"
-          >
-            <Printer className="w-4 h-4" /> Imprimir
-          </button>
-        </div>
-      </div>}
-
+</div></details>
       {validInputs && <section className="tool-card"><output className="tool-result">Horas em decimal: {(totalMin / 60).toFixed(2).replace('.', ',')} h</output><p>Saldo em relação à jornada informada: {totalMin >= targetMin ? '+' : '-'}{minutesToTime(Math.abs(totalMin - targetMin))}</p><details open><summary>Memória de cálculo</summary>{mode === '4points' ? <p>{in1}–{out1} = {minutesToTime(calculateDuration(in1,out1))}; {in2}–{out2} = {minutesToTime(calculateDuration(in2,out2))}</p> : <p>{startSimple}–{endSimple} − {breakTimeSimple} de intervalo</p>}<p>Total = {totalFormatted}; intervalo = {intervalFormatted}; decimal = {totalMin} ÷ 60.</p></details></section>}
 
       {/* Smart Contextual Overtime Recommendation */}

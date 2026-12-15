@@ -185,17 +185,17 @@ Calculado em calculadoradehorastrabalhadas.org`;
   };
 
   return (
-    <div className="animate-in fade-in duration-500 space-y-8">
+    <div className="animate-in fade-in duration-500 space-y-4 sm:space-y-6">
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-bold text-neutral-900 dark:text-neutral-100">Calculadora de Adicional Noturno</h2>
+          <h2 className="text-lg font-bold text-neutral-900 dark:text-neutral-100">Informe salário e jornada</h2>
           <p className="text-neutral-600 dark:text-neutral-400 text-sm mt-1">
-            Calcule o adicional noturno com hora ficta reduzida (52min 30seg), prorrogação de jornada (Súmula 60 TST) e reflexo no DSR.
+            Informe os valores e o tipo de atividade para simular o adicional.
           </p>
         </div>
 
-        <div className="flex items-center gap-2 self-start md:self-auto">
+        <div className="flex flex-wrap items-center gap-2 self-start md:self-auto">
           <button onClick={exportCSV} className="flex items-center gap-1.5 text-xs font-semibold text-neutral-700 dark:text-neutral-300 bg-neutral-100 hover:bg-neutral-200 px-3 py-2 rounded-xl transition-colors cursor-pointer">
             <Download className="w-3.5 h-3.5 text-emerald-600" /> Exportar CSV
           </button>
@@ -205,38 +205,6 @@ Calculado em calculadoradehorastrabalhadas.org`;
           <button onClick={() => window.print()} className="flex items-center gap-1.5 text-xs font-semibold text-neutral-700 dark:text-neutral-300 bg-neutral-100 hover:bg-neutral-200 px-3 py-2 rounded-xl transition-colors cursor-pointer">
             <Printer className="w-3.5 h-3.5 text-neutral-600 dark:text-neutral-400" /> Imprimir
           </button>
-        </div>
-      </div>
-
-      {/* Sector Selection */}
-      <div>
-        <label className="block text-xs font-bold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-2">
-          Selecione o Tipo de Trabalhador / Atividade:
-        </label>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          {[
-            { id: 'urban', name: 'Urbano (CLT)', rate: '20%', time: '22h às 05h', ficta: 'Hora Ficta (52m30s)' },
-            { id: 'rural_agriculture', name: 'Rural (Lavoura)', rate: '25%', time: '21h às 05h', ficta: 'Hora de 60 min' },
-            { id: 'rural_livestock', name: 'Rural (Pecuária)', rate: '25%', time: '20h às 04h', ficta: 'Hora de 60 min' },
-            { id: 'custom', name: 'Convenção CCT', rate: 'Acordo', time: 'Personalizado', ficta: 'Configurável' },
-          ].map((sec) => (
-            <button
-              key={sec.id}
-              onClick={() => setSector(sec.id as WorkerSector)}
-              className={`p-3.5 rounded-xl border text-left transition-all cursor-pointer ${
-                sector === sec.id
-                  ? 'bg-indigo-50 border-indigo-300 ring-2 ring-indigo-500/20'
-                  : 'bg-white border-neutral-200 hover:border-neutral-300'
-              }`}
-            >
-              <div className="flex justify-between items-center mb-1">
-                <span className="font-bold text-xs text-neutral-900 dark:text-neutral-100">{sec.name}</span>
-                <span className="bg-indigo-100 text-indigo-800 text-[10px] font-bold px-1.5 py-0.5 rounded-full">{sec.rate}</span>
-              </div>
-              <span className="text-[11px] text-neutral-500 block">{sec.time}</span>
-              <span className="text-[10px] text-indigo-600 font-semibold block mt-1">{sec.ficta}</span>
-            </button>
-          ))}
         </div>
       </div>
 
@@ -303,6 +271,38 @@ Calculado em calculadoradehorastrabalhadas.org`;
           >
             {hasPericulosidade ? '✓ Com Periculosidade (+30%)' : 'Sem Periculosidade'}
           </button>
+        </div>
+      </div>
+
+      {/* Sector Selection */}
+      <div>
+        <label className="block text-xs font-bold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-2">
+          Selecione o Tipo de Trabalhador / Atividade:
+        </label>
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
+          {[
+            { id: 'urban', name: 'Urbano (CLT)', rate: '20%', time: '22h às 05h', ficta: 'Hora Ficta (52m30s)' },
+            { id: 'rural_agriculture', name: 'Rural (Lavoura)', rate: '25%', time: '21h às 05h', ficta: 'Hora de 60 min' },
+            { id: 'rural_livestock', name: 'Rural (Pecuária)', rate: '25%', time: '20h às 04h', ficta: 'Hora de 60 min' },
+            { id: 'custom', name: 'Convenção CCT', rate: 'Acordo', time: 'Personalizado', ficta: 'Configurável' },
+          ].map((sec) => (
+            <button
+              key={sec.id}
+              onClick={() => setSector(sec.id as WorkerSector)}
+              className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer ${
+                sector === sec.id
+                  ? 'bg-indigo-50 border-indigo-300 ring-2 ring-indigo-500/20'
+                  : 'bg-white border-neutral-200 hover:border-neutral-300'
+              }`}
+            >
+              <div className="flex flex-wrap justify-between items-center gap-1 mb-1">
+                <span className="font-bold text-xs text-neutral-900 dark:text-neutral-100">{sec.name}</span>
+                <span className="bg-indigo-100 text-indigo-800 text-[10px] font-bold px-1.5 py-0.5 rounded-full">{sec.rate}</span>
+              </div>
+              <span className="text-[11px] text-neutral-500 block">{sec.time}</span>
+              <span className="text-[10px] text-indigo-600 font-semibold block mt-1">{sec.ficta}</span>
+            </button>
+          ))}
         </div>
       </div>
 
