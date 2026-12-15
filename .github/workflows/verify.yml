@@ -37,13 +37,13 @@ jobs:
           if-no-files-found: warn
 
       - name: Install browser acceptance driver (V2 release only)
-        if: github.event_name == 'pull_request' && (github.head_ref == 'v2/labor-calculations-seo' || github.head_ref == 'v2.1/ui-navigation')
+        if: github.event_name == 'pull_request' && (github.head_ref == 'v2/labor-calculations-seo' || github.head_ref == 'v2.1/ui-navigation' || github.head_ref == 'fix/stable-first-paint')
         run: npm install --no-save --package-lock=false --ignore-scripts playwright@1.51.1
       - name: Chrome desktop and mobile acceptance (V2 release only)
-        if: github.event_name == 'pull_request' && (github.head_ref == 'v2/labor-calculations-seo' || github.head_ref == 'v2.1/ui-navigation')
+        if: github.event_name == 'pull_request' && (github.head_ref == 'v2/labor-calculations-seo' || github.head_ref == 'v2.1/ui-navigation' || github.head_ref == 'fix/stable-first-paint')
         run: node scripts/release-browser.mjs
       - name: Retain browser acceptance evidence
-        if: always() && github.event_name == 'pull_request' && (github.head_ref == 'v2/labor-calculations-seo' || github.head_ref == 'v2.1/ui-navigation')
+        if: always() && github.event_name == 'pull_request' && (github.head_ref == 'v2/labor-calculations-seo' || github.head_ref == 'v2.1/ui-navigation' || github.head_ref == 'fix/stable-first-paint')
         uses: actions/upload-artifact@v4
         with:
           name: v2-browser-acceptance

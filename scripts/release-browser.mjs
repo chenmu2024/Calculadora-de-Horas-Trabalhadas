@@ -16,6 +16,7 @@ async function ready(page,path){
  const r=await page.goto(origin+path,{waitUntil:'domcontentloaded'});
  assert.equal(r?.status(),200);
  await page.locator('h1').first().waitFor({state:'visible'});
+ if(path!=='/widgets')await page.locator('[data-prerender-shell]').waitFor({state:'detached'});
  if(path!=='/widgets'){
   await page.locator('button[aria-label="Abrir Menu"]').waitFor({state:'visible'});
   if(!special.has(path)&&!path.startsWith('/guia-clt/')){
@@ -34,6 +35,26 @@ try{
  await new Promise((resolve,reject)=>{const t=setTimeout(()=>reject(Error('Preview startup timeout')),10000);server.once('error',reject);server.stdout.on('data',d=>{if(d.toString().includes('Preview ready')){clearTimeout(t);resolve();}});});
  browser=await chromium.launch({channel:'chrome',headless:true,args:['--no-sandbox']});report.browser=browser.version();
  for(const [name,width,height] of [['desktop',1440,900],['mobile',390,844]]){
+  await scenario(name+' stable first paint with delayed JS',async()=>{
+   const cold=await browser.newContext({viewport:{width,height},colorScheme:'light',serviceWorkers:'block',locale:'pt-BR'});
+   try{for(const path of ['/','/calculadora-semanal','/calculadora-inss','/adicional-noturno']){
+    const p=await cold.newPage();let release;const gate=new Promise(resolve=>{release=resolve;});
+    await p.route('**/*.js',async route=>{await gate;await route.continue().catch(()=>{});});
+    await p.goto(origin+path,{waitUntil:'commit'});
+    await p.locator('[data-prerender-shell] .page-title').waitFor({state:'visible'});
+    await p.waitForFunction(()=>getComputedStyle(document.querySelector('.page-shell')).boxSizing==='border-box'&&getComputedStyle(document.querySelector('.calculator-surface')).borderTopLeftRadius!=='0px');
+    const measure=()=>p.evaluate(()=>{const get=s=>{const r=document.querySelector(s)?.getBoundingClientRect();return r?{x:r.x,y:r.y,w:r.width,h:r.height}:null;};return {header:get('.app-header'),title:get('.page-title'),card:get('#main-calculator'),scroll:document.documentElement.scrollWidth,viewport:document.documentElement.clientWidth};});
+    const before=await measure();await p.screenshot({path:dir+'/'+name+'-'+slug(path)+'-before-js.png',animations:'disabled',timeout:8000});
+    release();
+    await p.locator('[data-prerender-shell]').waitFor({state:'detached'});
+    await p.waitForFunction(()=>{const c=document.querySelector('#main-calculator');return c&&!c.querySelector('[aria-busy=true]')&&!c.textContent.includes('Carregando calculadora')&&!!c.querySelector('input');});
+    const after=await measure();await p.screenshot({path:dir+'/'+name+'-'+slug(path)+'-after-js.png',animations:'disabled'});
+    console.log('FIRST_PAINT '+JSON.stringify({name,path,before,after}));
+    assert.ok(before.scroll<=before.viewport+2&&after.scroll<=after.viewport+2,'horizontal overflow');
+    for(const key of ['header','title','card'])for(const axis of ['x','y','w'])assert.ok(before[key]&&after[key]&&Math.abs(before[key][axis]-after[key][axis])<=3,key+' '+axis+' changed '+JSON.stringify({before,after}));
+    await p.close();
+   }}finally{await cold.close();}
+  });
   const ctx=await browser.newContext({viewport:{width,height},acceptDownloads:true,serviceWorkers:'block',locale:'pt-BR'});
   const page=await ctx.newPage();page.setDefaultTimeout(12000);page.setDefaultNavigationTimeout(20000);let errors=[];
   page.on('pageerror',e=>errors.push(String(e)));page.on('dialog',d=>d.accept().catch(()=>{}));
