@@ -23,7 +23,21 @@ import { readFile, writeFile, mkdir, readdir, rm } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import { PAGE_META } from '../src/components/SEOHead';
-import { PAGE_H1_TITLES } from '../src/App';
+import { PAGE_H1_TITLES,PageHeading,RelatedToolsPanel,PAGE_FRAME_CLASS,PAGE_MAIN_CLASS,TOOL_GRID_CLASS,toolColumnClass } from '../src/App';
+import Header from '../src/components/Header';
+import Footer from '../src/components/Footer';
+import TimesheetCalculator from '../src/components/TimesheetCalculator';
+import MonthlyCalculator from '../src/components/MonthlyCalculator';
+import HoleriteCalculator from '../src/components/HoleriteCalculator';
+import NightHoursCalculator from '../src/components/NightHoursCalculator';
+import Escala12x36Calculator from '../src/components/Escala12x36Calculator';
+import FaltasAtrasosCalculator from '../src/components/FaltasAtrasosCalculator';
+import DecimoTerceiroCalculator from '../src/components/DecimoTerceiroCalculator';
+import SeguroDesempregoCalculator from '../src/components/SeguroDesempregoCalculator';
+import InsalubridadePericulosidadeCalculator from '../src/components/InsalubridadePericulosidadeCalculator';
+import CltVsPjCalculator from '../src/components/CltVsPjCalculator';
+import ExcelDownloadSection from '../src/components/ExcelDownloadSection';
+const noop=()=>{};
 import StaticPageContent from '../src/components/StaticPageContent';
 import { buildStructuredData } from '../src/utils/structuredData';
 import { CONTENT_UPDATED } from '../src/utils/editorial';
@@ -32,7 +46,7 @@ import { TAB_ROUTES, PATH_TO_TAB } from '../src/utils/routes';
 import { ARTICLE_META } from '../src/utils/articles';
 import { WIDGET_META } from '../src/utils/widgets';
 
-const calculators: Record<string, React.ComponentType> = { escalas: ShiftCalendar, projetos: ProjectTimesheet, inss: () => <FiscalTools mode="inss" />, irrf: () => <FiscalTools mode="irrf" />, vale: () => <FiscalTools mode="vale" />, liquido: () => <FiscalTools mode="liquido" />, folha: FolhaDePontoCalculator, fgts: FGTSCalculator, rescisao: RescisaoCalculator, ferias: FeriasCalculator, daily: DailyCalculator, sum: TimeSumCalculator, banco: BancoDeHorasCalculator, rate: HourlyRateCalculator, overtime: OvertimeCalculator, counter: HourCounterCalculator, decimal: DecimalHoursCalculator, business: BusinessDaysCalculator, service: ServiceTimeCalculator, minutes: HoursMinutesCalculator };
+const calculators: Record<string, React.ComponentType<any>> = { timesheet:TimesheetCalculator, monthly:MonthlyCalculator, holerite:HoleriteCalculator, night:NightHoursCalculator, escala12x36:Escala12x36Calculator, faltas:FaltasAtrasosCalculator, decimo:DecimoTerceiroCalculator, seguro:SeguroDesempregoCalculator, insalubridade:InsalubridadePericulosidadeCalculator, cltpj:CltVsPjCalculator, excel:ExcelDownloadSection, escalas: ShiftCalendar, projetos: ProjectTimesheet, inss: () => <FiscalTools mode="inss" />, irrf: () => <FiscalTools mode="irrf" />, vale: () => <FiscalTools mode="vale" />, liquido: () => <FiscalTools mode="liquido" />, folha: FolhaDePontoCalculator, fgts: FGTSCalculator, rescisao: RescisaoCalculator, ferias: FeriasCalculator, daily: DailyCalculator, sum: TimeSumCalculator, banco: BancoDeHorasCalculator, rate: HourlyRateCalculator, overtime: OvertimeCalculator, counter: HourCounterCalculator, decimal: DecimalHoursCalculator, business: BusinessDaysCalculator, service: ServiceTimeCalculator, minutes: HoursMinutesCalculator };
 const escape = (value: string) => value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const base = await readFile('dist/index.html', 'utf8');
 if (!base.includes('<!-- /prerender-root -->')) throw new Error('Missing pre-render root boundary');
@@ -51,7 +65,9 @@ for (const page of [...pages, { tab: 'not-found', path: '/404', meta: PAGE_META[
   if (page.tab === 'not-found') html = html.replace(/(<meta name="robots" content=")[^"]*("\s*\/?>)/, '$1noindex, follow$2');
   const article = ARTICLE_META.find(row => page.path === `/guia-clt/${row.slug}`);
   const Calculator = calculators[page.tab];
-  const content = page.tab === 'widgets' ? html.match(/<main[\s\S]*?<\/main>/)![0] : renderToStaticMarkup(<>{Calculator && <div id="prerender-calculator"><Calculator /></div>}<StaticPageContent tab={page.tab} articleId={article?.id} /></>);
+  const staticContent=<StaticPageContent tab={page.tab} articleId={article?.id}/>;
+  const calculatorContent=Calculator?<Calculator onSelectTab={noop}/>:['laborhub','blog'].includes(page.tab)?staticContent:null;
+  const content=page.tab==='widgets'?html.match(/<main[\s\S]*?<\/main>/)![0]:renderToStaticMarkup(<>{Calculator&&calculatorContent}{staticContent}</>);
   if (page.tab !== 'not-found') documents.push({ tab: page.tab, meta: page.meta, text: htmlToText(content) });
   const navigation = TOOL_GROUPS.flatMap(group=>group.items).filter(([tab])=>tab!==page.tab).map(([tab,label])=>`<li><a href="${TAB_ROUTES[tab]}">${escape(label)}</a></li>`).join('');
   // Keep the static fallback navigable even before React loads. Use the
@@ -61,9 +77,25 @@ for (const page of [...pages, { tab: 'not-found', path: '/404', meta: PAGE_META[
     .filter(entry => entry.path !== page.path)
     .map(entry => `<li><a href="${entry.path}">${escape(entry.h1)}</a></li>`).join('');
   const resourceNavigation = `<nav aria-label="Mais ferramentas e informações"><ul>${additional}</ul></nav>`;
-  const breadcrumb = page.tab === 'ferias' || page.tab === 'rescisao' ? `<nav aria-label="Breadcrumb"><a href="/">Início</a> → ${escape(page.h1)}</nav>` : '';
-  const fallback = `<main>${breadcrumb}<h1>${escape(page.h1)}</h1><p>${escape(page.meta.description)}</p>${content}<nav aria-label="Calculadoras"><ul>${navigation}</ul></nav>${resourceNavigation}<noscript>Ative JavaScript para calcular e editar os valores.</noscript></main>`;
-  html = html.replace(/(<div id="root">)[\s\S]*?(<\/div>\s*<!-- \/prerender-root -->)/, `$1${fallback}$2`);
+  const standalone=['about','contact','privacy','terms'].includes(page.tab);
+  // Use the same layout and calculator component as the client; semantic links remain visible without JS.
+  const fallback=page.tab==='widgets'? `<main><h1>${escape(page.h1)}</h1><p>${escape(page.meta.description)}</p>${content}<nav aria-label="Calculadoras"><ul>${navigation}</ul></nav>${resourceNavigation}</main>`:
+    renderToStaticMarkup(<div data-prerender-shell="" className={PAGE_FRAME_CLASS}>
+      <Header activeTab={page.tab} setActiveTab={noop} isDark={false} toggleDark={noop} onOpenHistory={noop}/>
+      <PageHeading activeTab={page.tab} pathname={page.path} onSelectTab={noop}/>
+      <main className={PAGE_MAIN_CLASS}>
+        {standalone?staticContent:<div className={TOOL_GRID_CLASS}><div className={toolColumnClass(page.tab)}>
+          {page.tab==='not-found'?staticContent:<>
+            {calculatorContent&&<div id="main-calculator" className="calculator-surface"><div id="prerender-calculator" data-tab={page.tab} inert>{calculatorContent}</div></div>}
+            {!['laborhub','blog'].includes(page.tab)&&staticContent}
+          </>}
+        </div><RelatedToolsPanel activeTab={page.tab}/></div>}
+        <nav aria-label="Calculadoras" className="static-directory" dangerouslySetInnerHTML={{__html:'<ul>'+navigation+'</ul>'+resourceNavigation}}/>
+        <noscript>Ative JavaScript para calcular e editar os valores.</noscript>
+      </main><Footer setActiveTab={noop}/>
+      <button className="text-xs underline py-3 bg-neutral-100 dark:bg-neutral-900 no-print">Gerenciar preferências de cookies</button>
+    </div>);
+  html=html.replace(/(<div id="root">)[\s\S]*?(<\/div>\s*<!-- \/prerender-root -->)/,(_match,opening,closing)=>opening+fallback+closing);
   const schema = buildStructuredData(page.tab, page.meta);
   html = html.replace(/(<meta property="og:type" content=")[^"]*("\s*\/?>)/, `$1${article ? 'article' : 'website'}$2`);
   if (page.tab !== 'not-found') html = html.replace('</head>', `<meta property="og:updated_time" content="${updated}" />${article ? `<meta property="article:modified_time" content="${CONTENT_UPDATED}" />` : ''}</head>`);

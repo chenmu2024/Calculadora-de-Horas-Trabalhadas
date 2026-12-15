@@ -111,3 +111,6 @@ html { scroll-padding-top: 5rem; }
 @media(max-width:1023px){.nav-panel{max-height:calc(100dvh - 108px)}}
 @media(max-width:639px){.privacy-banner{padding:10px 12px}.privacy-inner{display:grid;gap:8px}.privacy-actions{display:grid;grid-template-columns:1fr 1fr}.privacy-copy h2{font-size:13px}.privacy-copy p{font-size:11px}.privacy-actions button{padding:6px;min-height:40px;font-size:11px}}
 @media print{.privacy-banner,.nav-backdrop{display:none!important}}
+
+/* Stable static first paint; do not hide semantic HTML while JS loads. */
+.static-directory{margin-top:2rem;padding:1rem;border:1px solid var(--ui-border);border-radius:12px;background:var(--ui-surface);color:var(--ui-ink);font-size:13px}.static-directory ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px}.static-directory nav{margin-top:1rem}.static-directory a:hover{text-decoration:underline}

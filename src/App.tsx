@@ -63,8 +63,9 @@ import { getTabFromLocation, getHrefForTab, TAB_ROUTES } from './utils/routes';
 import { useOfflineStatus } from './hooks/useOfflineStatus';
 import { useDarkMode } from './hooks/useDarkMode';
 
-const initialCalculatorHTML = typeof document === 'undefined' ? '' : document.getElementById('prerender-calculator')?.innerHTML ?? '';
 const initialTab = getTabFromLocation();
+const initialCalculator = typeof document === 'undefined' ? null : document.getElementById('prerender-calculator');
+const initialCalculatorHTML = initialCalculator?.dataset.tab===initialTab ? initialCalculator.innerHTML : '';
 
 import WorkweekTransition, { WORKWEEK_TABS } from './components/WorkweekTransition';
 
@@ -148,6 +149,23 @@ export const PAGE_H1_TITLES: Record<string, string> = {
   privacy: 'Política de Privacidade e Conformidade LGPD',
 };
 
+export const PAGE_FRAME_CLASS="min-h-screen flex flex-col bg-neutral-100/60 dark:bg-neutral-950 font-sans text-neutral-900 dark:text-neutral-100";
+export const PAGE_MAIN_CLASS="page-shell flex-1 w-full pb-10";
+export const TOOL_GRID_CLASS="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-7";
+export const toolColumnClass=(tab:string)=>(tab==='laborhub'?"lg:col-span-12":"lg:col-span-9")+" min-w-0 space-y-5";
+export function PageHeading({activeTab,pathname,onSelectTab}:{activeTab:string;pathname:string;onSelectTab:(tab:string)=>void}){
+ const isStandalonePage=['about','contact','terms','privacy'].includes(activeTab);
+ return (<section className="page-heading"><div className="page-shell">
+          <Breadcrumb activeTab={activeTab} onSelectTab={onSelectTab} />
+          <h1 className="page-title">{ARTICLE_META.find(row => pathname.replace(/\/$/, '') === `/guia-clt/${row.slug}`)?.title || PAGE_H1_TITLES[activeTab] || 'Calculadora de Horas Trabalhadas'}</h1>
+          <p className="page-description">{ARTICLE_META.find(row => pathname.replace(/\/$/, '') === `/guia-clt/${row.slug}`)?.description || PAGE_SUBTITLES[activeTab] || 'Ferramentas gratuitas para horas, salário e direitos trabalhistas.'}</p>
+          {!isStandalonePage&&activeTab!=='blog'&&activeTab!=='not-found'&&<div className="page-trust"><span><CheckCircle size={14}/> Grátis · Sem cadastro</span><span>Calculado no navegador</span></div>}
+        </div></section>);
+}
+export function RelatedToolsPanel({activeTab,onQuick,onCalendar,onLegal}:{activeTab:string;onQuick?:()=>void;onCalendar?:()=>void;onLegal?:()=>void}){
+ return (activeTab!=='laborhub'&&<aside className="lg:col-span-3 min-w-0 space-y-4 no-print"><section className="side-panel"><h2>Ferramentas relacionadas</h2><div className="side-links">{(TOOL_ANSWERS[activeTab]?.related ?? ['daily','folha','liquido','rescisao']).filter(id=>id!==activeTab).map(id=><a key={id} href={getHrefForTab(id)}>{TOOL_GROUPS.flatMap(g=>g.items).find(([tab])=>tab===id)?.[1]??PAGE_H1_TITLES[id]??id}<span aria-hidden="true">›</span></a>)}</div><a className="side-all" href="/calculadoras-trabalhistas">Todas as calculadoras →</a></section><section className="side-panel"><h2>Recursos úteis</h2><div className="side-links"><a href="/planilha-excel-ponto">Planilhas Excel <FileSpreadsheet size={16}/></a><button onClick={()=>onQuick?.()}>Conversor rápido <ArrowRightLeft size={16}/></button><button onClick={()=>onCalendar?.()}>Calendário de 2026 <Calendar size={16}/></button><button onClick={()=>onLegal?.()}>Regras da jornada <BookOpen size={16}/></button></div></section><section className="side-panel side-privacy"><h2>Simule com confiança</h2><p>Os cálculos são feitos no navegador. Confira as premissas e fontes oficiais de cada ferramenta.</p><a href="/sobre#metodologia-editorial">Metodologia e fontes →</a></section></aside>);
+}
+
 export default function App() {
   const [activeTab, setActiveTabState] = useState(() => getTabFromLocation());
   const [pathname, setPathname] = useState(() => window.location.pathname);
@@ -195,7 +213,7 @@ export default function App() {
   const isStandalonePage = ['about', 'contact', 'terms', 'privacy'].includes(activeTab);
 
   return (
-    <div className="min-h-screen flex flex-col bg-neutral-100/60 dark:bg-neutral-950 font-sans text-neutral-900 dark:text-neutral-100 transition-colors duration-200">
+    <div className={PAGE_FRAME_CLASS}>
       {/* SEO Head Dynamic Metadata */}
       <SEOHead activeTab={activeTab} pathname={pathname} />
       <BrowserNotice />
@@ -217,12 +235,8 @@ export default function App() {
         onOpenHistory={() => setIsHistoryOpen(true)}
       />
 
-      <section className="page-heading"><div className="page-shell">
-          <Breadcrumb activeTab={activeTab} onSelectTab={setActiveTab} />
-          <h1 className="page-title">{ARTICLE_META.find(row => pathname.replace(/\/$/, '') === `/guia-clt/${row.slug}`)?.title || PAGE_H1_TITLES[activeTab] || 'Calculadora de Horas Trabalhadas'}</h1>
-          <p className="page-description">{ARTICLE_META.find(row => pathname.replace(/\/$/, '') === `/guia-clt/${row.slug}`)?.description || PAGE_SUBTITLES[activeTab] || 'Ferramentas gratuitas para horas, salário e direitos trabalhistas.'}</p>
-          {!isStandalonePage&&activeTab!=='blog'&&activeTab!=='not-found'&&<div className="page-trust"><span><CheckCircle size={14}/> Grátis · Sem cadastro</span><span>Calculado no navegador</span></div>}
-        </div></section><main className="page-shell flex-1 w-full pb-10">
+      <PageHeading activeTab={activeTab} pathname={pathname} onSelectTab={setActiveTab} />
+      <main className={PAGE_MAIN_CLASS}>
         {isStandalonePage ? (
           <Suspense fallback={<div className="p-8 text-center text-xs text-neutral-500">Carregando conteúdo...</div>}>
             {activeTab === 'about' && <AboutUsPage onSelectCalculator={setActiveTab} />}
@@ -231,9 +245,9 @@ export default function App() {
             {activeTab === 'privacy' && <PrivacyPage />}
           </Suspense>
         ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-7">
+          <div className={TOOL_GRID_CLASS}>
             {/* Main Column (8 cols) */}
-            <div className={(activeTab==='laborhub' ? "lg:col-span-12" : "lg:col-span-9")+" min-w-0 space-y-5"}>
+            <div className={toolColumnClass(activeTab)}>
               
               {/* Main Calculator Container Card */}
               {activeTab === 'not-found' ? (
@@ -286,7 +300,7 @@ export default function App() {
               <div className="no-print"><CalculatorErrorBoundary key={`faq-${activeTab}`} message="Não foi possível carregar as perguntas frequentes. Tente novamente."><Suspense fallback={null}>{!HOURS_CONTENT[activeTab] && TOOL_ANSWERS[activeTab] && <FAQSection activeTab={activeTab} onSelectTab={setActiveTab} />}</Suspense></CalculatorErrorBoundary></div>
             </div>
 
-            {activeTab!=='laborhub'&&<aside className="lg:col-span-3 min-w-0 space-y-4 no-print"><section className="side-panel"><h2>Ferramentas relacionadas</h2><div className="side-links">{(TOOL_ANSWERS[activeTab]?.related ?? ['daily','folha','liquido','rescisao']).filter(id=>id!==activeTab).map(id=><a key={id} href={getHrefForTab(id)}>{TOOL_GROUPS.flatMap(g=>g.items).find(([tab])=>tab===id)?.[1]??PAGE_H1_TITLES[id]??id}<span aria-hidden="true">›</span></a>)}</div><a className="side-all" href="/calculadoras-trabalhistas">Todas as calculadoras →</a></section><section className="side-panel"><h2>Recursos úteis</h2><div className="side-links"><a href="/planilha-excel-ponto">Planilhas Excel <FileSpreadsheet size={16}/></a><button onClick={()=>setIsQuickConverterOpen(true)}>Conversor rápido <ArrowRightLeft size={16}/></button><button onClick={()=>setIsHolidayCalendarOpen(true)}>Calendário de 2026 <Calendar size={16}/></button><button onClick={()=>setIsLegalFAQOpen(true)}>Regras da jornada <BookOpen size={16}/></button></div></section><section className="side-panel side-privacy"><h2>Simule com confiança</h2><p>Os cálculos são feitos no navegador. Confira as premissas e fontes oficiais de cada ferramenta.</p><a href="/sobre#metodologia-editorial">Metodologia e fontes →</a></section></aside>}
+            <RelatedToolsPanel activeTab={activeTab} onQuick={()=>setIsQuickConverterOpen(true)} onCalendar={()=>setIsHolidayCalendarOpen(true)} onLegal={()=>setIsLegalFAQOpen(true)} />
           </div>
         )}
       </main>
