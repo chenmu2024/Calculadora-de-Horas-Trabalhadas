@@ -120,7 +120,7 @@ export default function DailyCalculator({ onSelectTab }: DailyCalculatorProps) {
         </div>
       </div>
 
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+      <div className="flex flex-col gap-3 mb-4">
         <div>
           <h2 className="text-lg font-bold text-neutral-900 dark:text-white">Registre sua jornada</h2>
           <p className="text-neutral-600 dark:text-neutral-400 text-sm mt-1">
@@ -129,10 +129,10 @@ export default function DailyCalculator({ onSelectTab }: DailyCalculatorProps) {
         </div>
 
         {/* Toggle Mode & Print */}
-        <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto no-print">
+        <div className="flex flex-wrap items-center gap-2 no-print">
           <button
             onClick={fillExampleDaily}
-            className="flex items-center gap-1.5 text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 px-3 py-2 rounded-xl transition-colors cursor-pointer shadow-xs"
+            className="daily-primary flex items-center gap-1.5 text-xs font-bold px-3 py-2 rounded-lg transition-colors cursor-pointer"
           >
             <Sparkles className="w-3.5 h-3.5 text-amber-300" /> Preencher Exemplo
           </button>
@@ -260,22 +260,6 @@ export default function DailyCalculator({ onSelectTab }: DailyCalculatorProps) {
 
       {/* CLT Legal Compliance Check Banner */}
       {!validInputs && <p role="alert" className="text-sm font-semibold text-red-700 dark:text-red-300">Preencha os horários em sequência. A jornada deve terminar em menos de 24 horas; o intervalo deve estar dentro do turno.</p>}
-      <CLTAlertBanner
-        breakMinutes={intervalMin}
-        totalMinutes={totalMin}
-        overtimeMinutes={overtimeMin}
-      />
-
-      {/* Warnings */}
-      {showIntervalWarning && (
-        <div className="mb-6 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 text-amber-800 dark:text-amber-200 p-3.5 rounded-xl text-xs flex items-center gap-2">
-          <AlertCircle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
-          <span>
-            <strong>Atenção CLT (Art. 71):</strong> Para jornadas superiores a 6 horas diárias, o intervalo geral é de no mínimo 1 hora, salvo redução válida por acordo coletivo.
-          </span>
-        </div>
-      )}
-
       {/* Results Card */}
       {validInputs && <div className="daily-result text-white rounded-2xl p-4 sm:p-6 space-y-4">
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-5">
@@ -335,12 +319,28 @@ export default function DailyCalculator({ onSelectTab }: DailyCalculatorProps) {
 
           <button
             onClick={handlePrint}
-            className="bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-sm"
+            className="daily-primary text-xs font-semibold px-4 py-2.5 rounded-lg transition-colors flex items-center justify-center gap-2 cursor-pointer"
           >
             <Printer className="w-4 h-4" /> Imprimir
           </button>
         </div>
       </div>}
+
+      <CLTAlertBanner
+        breakMinutes={intervalMin}
+        totalMinutes={totalMin}
+        overtimeMinutes={overtimeMin}
+      />
+
+      {/* Warnings */}
+      {showIntervalWarning && (
+        <div className="mb-6 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 text-amber-800 dark:text-amber-200 p-3.5 rounded-xl text-xs flex items-center gap-2">
+          <AlertCircle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
+          <span>
+            <strong>Atenção CLT (Art. 71):</strong> Para jornadas superiores a 6 horas diárias, o intervalo geral é de no mínimo 1 hora, salvo redução válida por acordo coletivo.
+          </span>
+        </div>
+      )}
 
       <details className="daily-options no-print"><summary>Configurar meta, valor da hora e atalhos</summary><div className="pt-4">
       {/* Quick presets for common shifts */}
