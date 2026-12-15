@@ -4,3 +4,7 @@ export const TOOL_GROUPS: ReadonlyArray<{name:string;items:ReadonlyArray<readonl
  {name:'Salário e adicionais',items:[['rate','Valor da hora'],['overtime','Horas extras'],['night','Adicional noturno'],['liquido','Salário líquido'],['holerite','Holerite completo'],['inss','INSS'],['irrf','IRRF'],['vale','Vale-transporte'],['faltas','Faltas e DSR'],['insalubridade','Insalubridade e periculosidade'],['cltpj','CLT x PJ']]},
  {name:'Direitos trabalhistas',items:[['rescisao','Rescisão CLT'],['ferias','Férias'],['decimo','13º salário'],['seguro','Seguro-desemprego'],['fgts','FGTS']]}
 ] as const;
+
+const normalize=(s:string)=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR').trim();
+const keywords:Record<string,string>={daily:'ponto jornada trabalho horas trabalhadas',timesheet:'semanal semana 42 44 horas',folha:'cartao ponto mensal registro',liquido:'salario bruto liquido pagamento',rescisao:'demissao acerto aviso previo fgts',ferias:'abono terco descanso',decimo:'13 décimo terceiro',inss:'previdencia contribuicao desconto',irrf:'imposto renda desconto',vale:'transporte passagem onibus',projetos:'cliente tarefa freelancer faturavel',escalas:'calendario escala 5x2 6x1 12x36'};
+export function searchTools(query:string,groupName?:string){const terms=normalize(query).split(/\s+/).filter(Boolean);return TOOL_GROUPS.filter(g=>!groupName||g.name===groupName).map(g=>({...g,items:g.items.filter(([id,label])=>terms.every(term=>normalize(label+' '+(keywords[id]??'')+' '+id).includes(term)))})).filter(g=>g.items.length>0);}
