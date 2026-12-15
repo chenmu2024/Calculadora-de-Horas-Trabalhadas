@@ -1,3 +1,4 @@
+import {suggestedHours,suggestedDivisor} from '../lib/legal-rules/workweek';
 import { storage, copyText as writeClipboard, nonNegative, notify } from '../utils/browser';
 import { MINIMUM_WAGE_2026 } from '../utils/taxCalculations';
 import React, { useState, useEffect } from 'react';
@@ -14,8 +15,8 @@ export default function HourlyRateCalculator({ onSelectTab }: HourlyRateCalculat
 
   // CLT State
   const [salary, setSalary] = useState(() => storage.getItem('calc_rate_salary') || '3000');
-  const [weeklyHours, setWeeklyHours] = useState(() => storage.getItem('calc_rate_hours') || '44');
-  const [customDivisor, setCustomDivisor] = useState<string>(() => storage.getItem('calc_rate_div') || '220');
+  const [weeklyHours, setWeeklyHours] = useState(() => storage.getItem('calc_rate_hours') || suggestedHours());
+  const [customDivisor, setCustomDivisor] = useState<string>(() => storage.getItem('calc_rate_div') || suggestedDivisor());
   const [useCustomDivisor, setUseCustomDivisor] = useState(false);
   const [customOvertimePct, setCustomOvertimePct] = useState('60'); // Custom CCT overtime pct
   const [hasPericulosidadeRate, setHasPericulosidadeRate] = useState(false);

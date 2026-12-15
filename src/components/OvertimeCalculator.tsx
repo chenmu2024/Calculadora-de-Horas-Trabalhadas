@@ -1,3 +1,4 @@
+import {suggestedHours} from '../lib/legal-rules/workweek';
 import { storage, copyText as writeClipboard, nonNegative } from '../utils/browser';
 import { MINIMUM_WAGE_2026 } from '../utils/taxCalculations';
 import { useState, useEffect } from 'react';
@@ -11,7 +12,7 @@ interface OvertimeCalculatorProps {
 
 export default function OvertimeCalculator({ onSelectTab }: OvertimeCalculatorProps) {
   const [salary, setSalary] = useState(() => storage.getItem('calc_ot_salary') || '2500');
-  const [weeklyHours, setWeeklyHours] = useState(() => storage.getItem('calc_ot_hours') || '44');
+  const [weeklyHours, setWeeklyHours] = useState(() => storage.getItem('calc_ot_hours') || suggestedHours());
   
   // Dual-tier Overtime Hours
   const [ot50Hours, setOt50Hours] = useState(() => storage.getItem('calc_ot_50h') || '10');

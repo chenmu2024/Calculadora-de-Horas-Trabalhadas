@@ -4,7 +4,7 @@ function amount(n:number){if(!Number.isFinite(n)||n<0||n>1e10)throw Error('Infor
 function deductions(deps:number,legal:number){amount(legal);if(!Number.isInteger(deps)||deps<0||deps>50)throw Error('Confira os dependentes.');}
 export function netAfterTax(gross:number,inss:number,irrf:number){if(!Number.isFinite(gross))throw Error('Valor bruto inválido.');amount(inss);amount(irrf);return {inss,irrf,net:money(gross-inss-irrf)};}
 // Isolated 2026 scenario: one employment relationship, one contribution month, no other salary or tax withholding.
-// eSocial rubricas 1910/1920/1930/1940: abono principal excluded; its constitutional third is IRRF-taxable.
+// Reviewed 2026-12-15: RFB SC Cosit 126/2014 (abono and its third excluded from INSS); SC Cosit 209/2021 (third on abono subject to IRRF). Retain 2026-only, isolated competency assumptions.
 export function vacationTaxes(gross:number,vacation:number,third:number,abonoThird:number,deps=0,legal=0){
  [gross,vacation,third,abonoThird].forEach(amount);deductions(deps,legal);
  const inssBase=money(vacation+third),irrfBase=money(inssBase+abonoThird);

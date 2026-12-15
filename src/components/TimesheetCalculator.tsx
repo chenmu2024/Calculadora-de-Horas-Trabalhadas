@@ -1,3 +1,4 @@
+import {suggestedHours} from '../lib/legal-rules/workweek';
 import { storage, copyText as writeClipboard, notify } from '../utils/browser';
 import React, { useState, ChangeEvent } from 'react';
 import { calculateDuration, isValidTime, minutesToTime, timeToMinutes } from '../utils/time';
@@ -28,7 +29,8 @@ interface TimesheetCalculatorProps {
 }
 
 export default function TimesheetCalculator({ onSelectTab }: TimesheetCalculatorProps) {
-  const [weeklyTarget, setWeeklyTarget] = useState('44:00'); // '44:00', '40:00', '36:00'
+  const [weeklyTarget, setWeeklyTarget] = useState(()=>{const saved=storage.getItem('timesheet_weekly_target');return saved&&isValidTime(saved,true)?saved:storage.getItem('timesheet_entries_v1')?'44:00':suggestedHours()+':00';});
+  React.useEffect(()=>{storage.setItem('timesheet_weekly_target',weeklyTarget);},[weeklyTarget]);
   const [entries, setEntries] = useState<DayEntry[]>(() => {
     try {
       const saved = storage.getItem('timesheet_entries_v1');

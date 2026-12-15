@@ -37,7 +37,7 @@ try{
  for(const [name,width,height] of [['desktop',1440,900],['mobile',390,844]]){
   await scenario(name+' stable first paint with delayed JS',async()=>{
    const cold=await browser.newContext({viewport:{width,height},colorScheme:'light',serviceWorkers:'block',locale:'pt-BR'});
-   try{for(const path of ['/','/calculadora-semanal','/calculadora-inss','/adicional-noturno']){
+   try{for(const path of ['/','/calculadora-semanal','/calculadora-inss','/adicional-noturno','/valor-da-hora','/calculadora-mensal','/folha-de-ponto','/calculadora-de-ferias','/calculadora-de-rescisao','/calculadora-salario-liquido']){
     const p=await cold.newPage();let release;const gate=new Promise(resolve=>{release=resolve;});
     await p.route('**/*.js',async route=>{await gate;await route.continue().catch(()=>{});});
     await p.goto(origin+path,{waitUntil:'commit'});
