@@ -34,6 +34,23 @@ try{
       try{
        await ready(page,path);
        const layout=await page.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));
+       if(layout.scroll>layout.width+2){
+        const diagnosis=await page.evaluate(()=>{
+         const root=document.documentElement,width=root.clientWidth;
+         const describe=e=>{const r=e.getBoundingClientRect(),c=getComputedStyle(e);return {tag:e.tagName,id:e.id,cls:typeof e.className==='string'?e.className.slice(0,200):'',text:(e.innerText||e.textContent||'').trim().slice(0,100),left:Math.round(r.left*100)/100,right:Math.round(r.right*100)/100,client:e.clientWidth,scroll:e.scrollWidth,display:c.display,overflow:c.overflowX,min:c.minWidth,white:c.whiteSpace};};
+         const all=[...document.body.querySelectorAll('*')].filter(e=>e.getClientRects().length&&!(e instanceof SVGElement));
+         const boxes=all.filter(e=>e.getBoundingClientRect().right>width+2).map(describe).slice(0,45);
+         const internal=all.filter(e=>e.scrollWidth>e.clientWidth+2&&getComputedStyle(e).overflowX==='visible').map(describe).slice(0,45);
+         const text=[];const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+         for(let n=walker.nextNode();n;n=walker.nextNode()){if(!n.textContent.trim()||!n.parentElement?.getClientRects().length)continue;const range=document.createRange();range.selectNodeContents(n);const rect=range.getBoundingClientRect();if(rect.right>width+2){text.push({parent:describe(n.parentElement),right:rect.right,value:n.textContent.trim().slice(0,140)});if(text.length>=25)break;}}
+         const probes=[];let parent=document.body;
+         // Temporarily remove one subtree at a time, restore its exact style immediately.
+         for(let depth=0;depth<12;depth++){let candidate=null;const initial=root.scrollWidth;for(const e of parent.children){if(!e.getClientRects().length||!(e instanceof HTMLElement))continue;const prev=e.style.getPropertyValue('display'),priority=e.style.getPropertyPriority('display');e.style.setProperty('display','none','important');const hidden=root.scrollWidth;if(prev)e.style.setProperty('display',prev,priority);else e.style.removeProperty('display');if(hidden<initial){probes.push({depth,hidden,element:describe(e)});if(!candidate||hidden<candidate.hidden)candidate={e,hidden};}}if(!candidate)break;parent=candidate.e;}
+         return {width,scroll:root.scrollWidth,boxes,internal,text,probes};
+        });
+        console.log('OVERFLOW_DIAGNOSTIC '+JSON.stringify({engine,viewport,path,...diagnosis}));
+        await page.screenshot({path:dir+'/'+engine+'-'+viewport+'-overflow-'+path.slice(1)+'.png',fullPage:true,animations:'disabled'});
+       }
        assert.ok(layout.scroll<=layout.width+2,JSON.stringify(layout));
        assert.deepEqual(errors,[]);
        const cookie=page.getByRole('button',{name:'Apenas Essenciais',exact:true});if(await cookie.isVisible())await cookie.click();
