@@ -106,6 +106,7 @@ export const PAGE_META: Record<string, { title: string; description: string; can
     description: 'Modelos de planilhas prontas para controle de ponto diário, semanal e mensal em Excel com fórmulas automáticas de saldo e horas extras.',
     canonical: 'https://calculadoradehorastrabalhadas.org/planilha-excel-ponto'
   },
+  folha: { title: 'Folha de Ponto Online Grátis – Gerador Mensal', description: 'Monte sua folha de ponto mensal com quatro marcações, metas diárias, saldo de horas, exportação Excel e CSV e impressão. Sem cadastro.', canonical: 'https://calculadoradehorastrabalhadas.org/folha-de-ponto' },
   blog: {
     title: 'Guia Completo da CLT e Horas Trabalhadas 2026',
     description: 'Aprenda tudo sobre regras de ponto, tolerância de 10 minutos, intervalo intrajornada, adicional noturno e divisor 220 da CLT.',

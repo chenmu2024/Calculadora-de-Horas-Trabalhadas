@@ -34,6 +34,7 @@ export default function Header({ activeTab, setActiveTab, isDark, toggleDark, on
     { id: 'rate', label: 'Valor Hora', icon: DollarSign },
     { id: 'banco', label: 'Banco', icon: Scale },
     { id: 'excel', label: 'Planilha', icon: FileSpreadsheet },
+    { id: 'folha', label: 'Folha de Ponto', icon: Calendar },
     { id: 'blog', label: 'Guia CLT', icon: BookOpen },
   ];
 

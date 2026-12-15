@@ -34,6 +34,7 @@ const SeguroDesempregoCalculator = React.lazy(() => import('./components/SeguroD
 const InsalubridadePericulosidadeCalculator = React.lazy(() => import('./components/InsalubridadePericulosidadeCalculator'));
 const CltVsPjCalculator = React.lazy(() => import('./components/CltVsPjCalculator'));
 const FGTSCalculator = React.lazy(() => import('./components/FGTSCalculator'));
+const FolhaDePontoCalculator = React.lazy(() => import('./components/FolhaDePontoCalculator'));
 const ExcelDownloadSection = React.lazy(() => import('./components/ExcelDownloadSection'));
 const BlogSection = React.lazy(() => import('./components/BlogSection'));
 
@@ -85,6 +86,7 @@ export const PAGE_SUBTITLES: Record<string, string> = {
   insalubridade: 'Calcule adicionais de insalubridade (10%, 20%, 40%) e periculosidade (30%) com reflexos em 13º, férias e FGTS.',
   cltpj: 'Compare seu salário líquido CLT com propostas PJ. Descubra quanto cobrar para manter seu padrão financeiro.',
   excel: 'Modelos de planilhas prontas para controle de ponto diário, semanal e mensal em Excel com fórmulas automáticas.',
+  folha: 'Monte sua folha de ponto mensal com quatro marcações, metas diárias, saldo de horas, exportação Excel e CSV e impressão. Sem cadastro.',
   blog: 'Aprenda tudo sobre regras de ponto, tolerância de 10 minutos, intervalo intrajornada, adicional noturno e divisor 220 da CLT.',
   about: 'Conheça nossa missão, transparência, precisão dos cálculos e compromisso com os direitos trabalhistas no Brasil.',
   contact: 'Entre em contato com nossa equipe para dúvidas sobre cálculos, report de divergências ou parcerias comerciais.',
@@ -117,6 +119,7 @@ export const PAGE_H1_TITLES: Record<string, string> = {
   insalubridade: 'Calculadora de Insalubridade e Periculosidade',
   cltpj: 'Calculadora CLT x PJ (Comparador de Salário Líquido)',
   excel: 'Planilhas de Controle de Ponto em Excel',
+  folha: 'Folha de Ponto Online',
   blog: 'Guia Completo da CLT e Horas Trabalhadas',
   about: 'Sobre Nós - Transparência e Precisão no Cálculo CLT',
   contact: 'Fale Conosco - Atendimento e Suporte',
@@ -269,6 +272,7 @@ export default function App() {
                     {activeTab === 'insalubridade' && <InsalubridadePericulosidadeCalculator onSelectTab={setActiveTab} />}
                     {activeTab === 'cltpj' && <CltVsPjCalculator onSelectTab={setActiveTab} />}
                     {activeTab === 'excel' && <ExcelDownloadSection />}
+                    {activeTab === 'folha' && <FolhaDePontoCalculator />}
                     {activeTab === 'blog' && <BlogSection onSelectCalculator={setActiveTab} />}
                   </Suspense></CalculatorErrorBoundary>
                 </div>

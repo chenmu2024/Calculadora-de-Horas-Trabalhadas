@@ -31,6 +31,7 @@ const TAB_NAMES: Record<string, string> = {
   insalubridade: 'Insalubridade e Periculosidade',
   cltpj: 'Comparador CLT x PJ',
   excel: 'Planilhas em Excel',
+  folha: 'Folha de Ponto Online',
   blog: 'Guia da CLT',
   about: 'Sobre Nós',
   contact: 'Contato',
