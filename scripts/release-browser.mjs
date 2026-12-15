@@ -9,7 +9,7 @@ const server=spawn(process.execPath,['scripts/serve.mjs'],{env:{...process.env,P
 let browser;
 const report={browser:'',pages:[],scenarios:[],failures:[]};
 const routes=[...((await readFile('dist/sitemap.xml','utf8')).matchAll(/<loc>([^<]+)<\/loc>/g))].map(m=>new URL(m[1]).pathname);
-const important=new Set(['/','/calculadora-fgts','/folha-de-ponto','/timesheet-projetos','/simulador-de-escala','/calculadora-salario-liquido','/calculadora-inss','/calculadora-irrf','/calculadora-vale-transporte','/calculadoras-trabalhistas','/calculadora-de-rescisao','/calculadora-de-ferias']);
+const important=new Set(['/','/valor-da-hora','/adicional-noturno','/calculadora-fgts','/folha-de-ponto','/timesheet-projetos','/simulador-de-escala','/calculadora-salario-liquido','/calculadora-inss','/calculadora-irrf','/calculadora-vale-transporte','/calculadoras-trabalhistas','/calculadora-de-rescisao','/calculadora-de-ferias']);
 const slug=p=>p==='/'?'home':p.slice(1).replaceAll('/','-');
 const special=new Set(['/widgets','/sobre','/contato','/termos','/privacidade','/guia-clt']);
 async function ready(page,path){
@@ -45,6 +45,7 @@ try{
     assert.ok(layout.scroll<=layout.width+2,'Horizontal page overflow '+JSON.stringify(layout));
     assert.deepEqual(errors,[]);
     if(path==='/'){await page.screenshot({path:dir+'/'+name+'-home-first-visit.png',animations:'disabled'});const consent=page.getByRole('button',{name:'Apenas Essenciais',exact:true});if(await consent.isVisible()){const banner=await page.getByRole('region',{name:'Preferências de privacidade'}).boundingBox();assert.ok(banner&&banner.height<height*.35,'privacy banner must remain compact');await consent.click();}}
+    if(name==='mobile'&&['/valor-da-hora','/adicional-noturno'].includes(path)){const input=page.locator(path==='/valor-da-hora'?'#hourlyrate-salary':'#nighthours-salary');await input.waitFor({state:'visible'});const bounds=await input.boundingBox();assert.ok(bounds&&bounds.y>=0&&bounds.y+bounds.height<=height,'primary salary input must fit first viewport');}
     if(important.has(path))await page.screenshot({path:dir+'/'+name+'-'+slug(path)+'.png',animations:'disabled'});
     report.pages.push({viewport:name,path,pass:true,...layout});
    }catch(e){report.pages.push({viewport:name,path,pass:false,error:String(e)});report.failures.push({viewport:name,path,error:String(e)});await page.screenshot({path:dir+'/'+name+'-'+slug(path)+'-failure.png'}).catch(()=>{});}

@@ -176,14 +176,14 @@ Calculado em calculadoradehorastrabalhadas.org`;
   };
 
   return (
-    <div className="animate-in fade-in duration-500 space-y-8">
+    <div className="animate-in fade-in duration-500 space-y-4 sm:space-y-6">
       {!resultValid && <p role="alert" className="text-red-700 dark:text-red-300 text-sm">Informe divisor e horas faturáveis maiores que zero e alíquota entre 0% e menos de 100%.</p>}
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-bold text-neutral-900 dark:text-neutral-100">Calculadora de Valor da Hora de Trabalho</h2>
+          <h2 className="text-lg font-bold text-neutral-900 dark:text-neutral-100">Informe sua remuneração</h2>
           <p className="text-neutral-600 dark:text-neutral-400 text-sm mt-1">
-            Descubra o valor exato da sua hora de trabalho CLT (com adicionais) ou calcule quanto cobrar por hora como PJ/Freelancer.
+            Escolha CLT, PJ ou comparação e informe os valores.
           </p>
         </div>
 
@@ -201,7 +201,7 @@ Calculado em calculadoradehorastrabalhadas.org`;
       </div>
 
       {/* Tabs Switcher */}
-      <div className="flex flex-col sm:flex-row bg-neutral-100 p-1 rounded-2xl border border-neutral-200 dark:border-neutral-700 w-full sm:w-max">
+      <div className="grid grid-cols-2 sm:flex bg-neutral-100 dark:bg-neutral-800 p-1 rounded-xl border border-neutral-200 dark:border-neutral-700 w-full sm:w-max">
         <button
           onClick={() => setActiveTab('clt')}
           className={`flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
@@ -229,38 +229,9 @@ Calculado em calculadoradehorastrabalhadas.org`;
       </div>
 
       {/* TAB 1: CLT */}
-      <button className="tool-button" onClick={() => { setSalary(''); setCustomDivisor(''); setWeeklyHours(''); }}>Limpar</button>
+      <button className="tool-button no-print" onClick={() => { setSalary(''); setCustomDivisor(''); setWeeklyHours(''); }}>Limpar</button>
       {activeTab === 'clt' && (
         <div className="space-y-6">
-          {/* Preset Buttons */}
-          <div>
-            <label className="block text-xs font-bold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-2">
-              Selecione sua Jornada Semanal Padrão (Divisor CLT):
-            </label>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-              {[
-                { label: '44h / semana', div: '220', hours: '44', desc: 'Divisor 220 quando aplicável' },
-                { label: '42h / semana', div: '210', hours: '42', desc: 'Divisor 210 quando aplicável' },
-                { label: '40h / semana', div: '200', hours: '40', desc: 'Escritórios / TI (Divisor 200)' },
-                { label: '36h / semana', div: '180', hours: '36', desc: 'Saúde / Turnos (Divisor 180)' },
-                { label: '30h / semana', div: '150', hours: '30', desc: 'Bancários / Meio Turno (Divisor 150)' },
-              ].map((p, idx) => (
-                <button
-                  key={idx}
-                  onClick={() => selectPreset(p.hours, p.div)}
-                  className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
-                    weeklyHours === p.hours && !useCustomDivisor
-                      ? 'bg-blue-50 border-blue-300 ring-2 ring-blue-500/20'
-                      : 'bg-white border-neutral-200 hover:border-neutral-300'
-                  }`}
-                >
-                  <span className="font-bold text-sm block text-neutral-900 dark:text-neutral-100">{p.label}</span>
-                  <span className="text-[11px] text-neutral-500 block">{p.desc}</span>
-                </button>
-              ))}
-            </div>
-          </div>
-
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 bg-neutral-50 dark:bg-neutral-800 p-5 rounded-2xl border border-neutral-200 dark:border-neutral-700">
             <div>
               <label htmlFor="hourlyrate-salary" className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1">Salário Mensal Bruto (R$)</label>
@@ -323,6 +294,35 @@ Calculado em calculadoradehorastrabalhadas.org`;
               >
                 {hasPericulosidadeRate ? '✓ Com Periculosidade (+30%)' : 'Sem Periculosidade'}
               </button>
+            </div>
+          </div>
+
+          {/* Preset Buttons */}
+          <div>
+            <label className="block text-xs font-bold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mb-2">
+              Selecione sua Jornada Semanal Padrão (Divisor CLT):
+            </label>
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
+              {[
+                { label: '44h / semana', div: '220', hours: '44', desc: 'Divisor 220 quando aplicável' },
+                { label: '42h / semana', div: '210', hours: '42', desc: 'Divisor 210 quando aplicável' },
+                { label: '40h / semana', div: '200', hours: '40', desc: 'Escritórios / TI (Divisor 200)' },
+                { label: '36h / semana', div: '180', hours: '36', desc: 'Saúde / Turnos (Divisor 180)' },
+                { label: '30h / semana', div: '150', hours: '30', desc: 'Bancários / Meio Turno (Divisor 150)' },
+              ].map((p, idx) => (
+                <button
+                  key={idx}
+                  onClick={() => selectPreset(p.hours, p.div)}
+                  className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer ${
+                    weeklyHours === p.hours && !useCustomDivisor
+                      ? 'bg-blue-50 border-blue-300 ring-2 ring-blue-500/20'
+                      : 'bg-white border-neutral-200 hover:border-neutral-300'
+                  }`}
+                >
+                  <span className="font-bold text-sm block text-neutral-900 dark:text-neutral-100">{p.label}</span>
+                  <span className="text-[11px] text-neutral-500 block">{p.desc}</span>
+                </button>
+              ))}
             </div>
           </div>
 
