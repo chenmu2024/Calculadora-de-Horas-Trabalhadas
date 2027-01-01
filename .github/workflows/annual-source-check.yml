@@ -1,0 +1,37 @@
+name: Annual payroll source review
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '37 12 * 1,2 2,5'
+    - cron: '37 12 3 3-12 *'
+permissions: {}
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Check official publications without changing calculation rules
+        run: |
+          python3 - <<'PY'
+          import datetime, html, re, urllib.request
+          sources = [["INSS","https://www.gov.br/inss/pt-br/direitos-e-deveres/inscricao-e-contribuicao/tabela-de-contribuicao-mensal/tabela-de-contribuicao-mensal","janeiro de 2027"],["IRRF","https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/tabelas","(?:/tabelas/2027|Tributação de 2027)"],["Seguro-desemprego","https://www.gov.br/pt-br/servicos/solicitar-o-seguro-desemprego","(?:tabela|faixas|valores).{0,100}2027"]]
+          review = datetime.date.today().year > 2027
+          if review:
+              print("::error::Review the annual source list for the new year")
+          for label, url, pattern in sources:
+              try:
+                  with urllib.request.urlopen(url, timeout=25) as res:
+                      page = html.unescape(res.read(4000000).decode('utf-8','replace'))
+                  plain = ' '.join(re.sub('<[^>]+>', ' ', page).split())
+                  if len(plain) < 300:
+                      raise ValueError('Missing page content')
+                  if re.search(pattern, plain, re.I) or re.search(pattern, page, re.I):
+                      print(f'::error::{label} 2027 publication candidate. Verify effective dates and tests before enabling: {url}')
+                      review = True
+                  else:
+                      print(f'{label}: no matching text found. This does not verify any rate.')
+              except Exception as error:
+                  print(f'::error::{label}: source unavailable ({type(error).__name__}). Check {url}')
+                  review = True
+          raise SystemExit(int(review))
+          PY
