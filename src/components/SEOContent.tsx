@@ -591,13 +591,13 @@ export default function SEOContent({ activeTab = 'daily', onSelectTab }: SEOCont
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="p-5 bg-amber-50/50 dark:bg-amber-950/30 rounded-2xl border border-amber-200 dark:border-amber-800/60 space-y-3">
           <h3 className="font-bold text-amber-900 dark:text-amber-200 text-base">
-            Insalubridade (NR-15)
+            Insalubridade (NR-15) · Exemplo de 2027
           </h3>
           <ul className="text-xs text-neutral-700 dark:text-neutral-300 space-y-1.5">
-            <li>• <strong>Grau Mínimo (10%):</strong> R$ 162,10/mês</li>
-            <li>• <strong>Grau Médio (20%):</strong> R$ 324,20/mês</li>
-            <li>• <strong>Grau Máximo (40%):</strong> R$ 648,40/mês</li>
-            <li>• <em>Base de cálculo:</em> Salário Mínimo Nacional (R$ 1.621,00).</li>
+            <li>• <strong>Grau Mínimo (10%):</strong> R$ 174,30/mês</li>
+            <li>• <strong>Grau Médio (20%):</strong> R$ 348,60/mês</li>
+            <li>• <strong>Grau Máximo (40%):</strong> R$ 697,20/mês</li>
+            <li>• <em>Base de cálculo:</em> salário mínimo de 2027 (R$ 1.743,00), quando aplicável.</li>
           </ul>
         </div>
 

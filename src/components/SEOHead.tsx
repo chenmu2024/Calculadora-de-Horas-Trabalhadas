@@ -56,8 +56,8 @@ export const PAGE_META: Record<string, { title: string; description: string; can
     canonical: 'https://calculadoradehorastrabalhadas.org/seguro-desemprego'
   },
   insalubridade: {
-    title: 'Calculadora de Insalubridade e Periculosidade CLT 2026',
-    description: 'Calcule o adicional de insalubridade (10%, 20%, 40%) e periculosidade (30%) com reflexos no 13º salário, férias e FGTS.',
+    title: 'Calculadora de Insalubridade e Periculosidade CLT 2027',
+    description: 'Compare o adicional de insalubridade com o salário mínimo de 2027 ou 2026 e simule a periculosidade sobre o salário-base.',
     canonical: 'https://calculadoradehorastrabalhadas.org/insalubridade-e-periculosidade'
   },
   cltpj: {
