@@ -250,6 +250,7 @@ export default function App() {
             {/* Main Column (8 cols) */}
             <div className={toolColumnClass(activeTab)}>
               
+              {FISCAL_TABS.includes(activeTab) && <FiscalYearNotice tab={activeTab}/>}
               {/* Main Calculator Container Card */}
               {activeTab === 'not-found' ? (
                 <Suspense fallback={<div className="p-8 text-center text-xs text-neutral-500">Carregando...</div>}>
@@ -292,7 +293,7 @@ export default function App() {
                 </div>
               )}
 
-              {FISCAL_TABS.includes(activeTab)&&<FiscalYearNotice/>}
+              
               {WORKWEEK_TABS.includes(activeTab) && <WorkweekTransition />}
                {HOURS_CONTENT[activeTab] ? <HoursToolContent tab={activeTab} /> : <CalculationReference activeTab={activeTab} />}
               {/* SEO Structured Content */}

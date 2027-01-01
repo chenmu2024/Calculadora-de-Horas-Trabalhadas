@@ -1,3 +1,4 @@
+import FiscalYearNotice, { FISCAL_TABS } from '../src/components/FiscalYearNotice';
 import { TOOL_GROUPS } from '../src/utils/toolNavigation';
 import ShiftCalendar from '../src/components/ShiftCalendar';
 import ProjectTimesheet from '../src/components/ProjectTimesheet';
@@ -87,6 +88,7 @@ for (const page of [...pages, { tab: 'not-found', path: '/404', meta: PAGE_META[
       <main className={PAGE_MAIN_CLASS}>
         {standalone?staticContent:<div className={TOOL_GRID_CLASS}><div className={toolColumnClass(page.tab)}>
           {page.tab==='not-found'?staticContent:<>
+            {FISCAL_TABS.includes(page.tab) && <FiscalYearNotice tab={page.tab}/>}
             {calculatorContent&&<div id="main-calculator" className="calculator-surface"><div id="prerender-calculator" data-tab={page.tab} inert>{calculatorContent}</div></div>}
             {page.tab==='blog'&&<WorkweekTransition/>}
             {!['laborhub','blog'].includes(page.tab)&&staticContent}

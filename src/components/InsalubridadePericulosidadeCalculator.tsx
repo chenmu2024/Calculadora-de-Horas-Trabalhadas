@@ -1,3 +1,4 @@
+import {initialWageYear, minimum2027} from '../lib/legal-rules/minimum-wage';
 import { copyText as writeClipboard } from '../utils/browser';
 import { saveToHistory } from '../utils/history';
 import { MINIMUM_WAGE_2026 } from '../utils/taxCalculations';
@@ -22,7 +23,8 @@ interface InsalubridadePericulosidadeCalculatorProps {
 
 export default function InsalubridadePericulosidadeCalculator({ onSelectTab }: InsalubridadePericulosidadeCalculatorProps) {
   const [salarioBase, setSalarioBase] = useState<number>(2500);
-  const [salarioMinimo, setSalarioMinimo] = useState<number>(MINIMUM_WAGE_2026);
+  const [ano, setAno] = useState<string>(() => initialWageYear() || '2027');
+  const salarioMinimo = ano === '2027' ? minimum2027 : MINIMUM_WAGE_2026;
   const [tipoAdicional, setTipoAdicional] = useState<'insalubridade' | 'periculosidade'>('insalubridade');
   const [grauInsalubridade, setGrauInsalubridade] = useState<10 | 20 | 40>(20);
   const [baseCalculoInsalubridade, setBaseCalculoInsalubridade] = useState<'minimo' | 'base'>('minimo');
@@ -77,7 +79,7 @@ export default function InsalubridadePericulosidadeCalculator({ onSelectTab }: I
         title: `Adicional de ${tipoAdicional === 'insalubridade' ? `Insalubridade (${results.percentual}%)` : 'Periculosidade (30%)'}`,
         date: new Date().toLocaleDateString('pt-BR'),
         time: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
-        summary: `Adicional: R$ ${results.valorAdicional.toLocaleString('pt-BR', { minimumFractionDigits: 2 })} | Total: R$ ${results.salarioTotalComAdicional.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`,
+        summary: `Base ${ano} | Adicional: R$ ${results.valorAdicional.toLocaleString('pt-BR', { minimumFractionDigits: 2 })} | Total: R$ ${results.salarioTotalComAdicional.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`,
         data: {
           tipoAdicional,
           salarioBase,
@@ -95,7 +97,7 @@ export default function InsalubridadePericulosidadeCalculator({ onSelectTab }: I
   };
 
   const handleCopySummary = async () => {
-    const text = `⚠️ Resumo de Adicional CLT (2026)\n• Salário Base: R$ ${salarioBase.toFixed(2)}\n• Tipo: ${tipoAdicional === 'insalubridade' ? `Insalubridade Grau ${grauInsalubridade}%` : 'Periculosidade 30%'}\n• Valor do Adicional Mensal: R$ ${results.valorAdicional.toFixed(2)}\n• Salário Bruto Final: R$ ${results.salarioTotalComAdicional.toFixed(2)}\nCalculado em: calculadoradehorastrabalhadas.org/insalubridade-e-periculosidade`;
+    const text = `⚠️ Resumo de Adicional CLT (base de ${ano})\n• Salário Base: R$ ${salarioBase.toFixed(2)}\n• Tipo: ${tipoAdicional === 'insalubridade' ? `Insalubridade Grau ${grauInsalubridade}%` : 'Periculosidade 30%'}\n• Valor do Adicional Mensal: R$ ${results.valorAdicional.toFixed(2)}\n• Salário Bruto Final: R$ ${results.salarioTotalComAdicional.toFixed(2)}\nCalculado em: calculadoradehorastrabalhadas.org/insalubridade-e-periculosidade`;
     if (!await writeClipboard(text)) return;
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
@@ -234,8 +236,13 @@ export default function InsalubridadePericulosidadeCalculator({ onSelectTab }: I
 
                 <div>
                   <label className="block text-xs font-bold text-neutral-700 dark:text-neutral-300 mb-1.5">
-                    Base de Cálculo da Insalubridade
+                    Ano do salário mínimo
+                    <select className="block w-full rounded-lg border p-2 bg-white dark:bg-neutral-900" value={ano} onChange={e=>setAno(e.target.value)}>
+                      <option value="2027">2027 · R$ 1.743,00</option>
+                      <option value="2026">2026 · R$ 1.621,00</option>
+                    </select>
                   </label>
+                  <p className="text-xs font-bold mb-1.5">Base de cálculo da insalubridade</p>
                   <div className="grid grid-cols-2 gap-2">
                     <button
                       type="button"
@@ -246,7 +253,7 @@ export default function InsalubridadePericulosidadeCalculator({ onSelectTab }: I
                           : 'border-neutral-200 dark:border-neutral-700 text-neutral-600 dark:text-neutral-400'
                       }`}
                     >
-                      Salário Mínimo (CLT Padrão)
+                      Salário mínimo ({ano})
                     </button>
                     <button
                       type="button"
@@ -333,7 +340,7 @@ export default function InsalubridadePericulosidadeCalculator({ onSelectTab }: I
               <span>Diferença Legal entre Insalubridade e Periculosidade:</span>
             </h3>
             <ul className="space-y-1 text-neutral-600 dark:text-neutral-400 leading-relaxed">
-              <li>• <strong>Insalubridade:</strong> Risco gradual à saúde (ruído, produtos químicos, biológicos). Calculado sobre o salário mínimo (Súmula Vinculante 4 STF).</li>
+              <li>• <strong>Insalubridade:</strong> Risco gradual à saúde (ruído, produtos químicos, biológicos). Confirme a base de cálculo aplicável antes de usar a estimativa.</li>
               <li>• <strong>Periculosidade:</strong> Risco iminente de morte (eletricidade, inflamáveis, explosivos, segurança armada, motoboys). Calculado sempre sobre o salário base contratual (30%).</li>
             </ul>
           </div>
